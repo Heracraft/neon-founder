@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "kaneo": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@kaneo/mcp",
+        "serve"
+      ],
+      "env": {
+        "KANEO_API_URL": "${KANEO_API_URL}",
+        "KANEO_API_KEY": "${KANEO_API_KEY}"
+      }
+    }
+  }
+}
