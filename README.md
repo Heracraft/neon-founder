@@ -1,30 +1,41 @@
-# Founder OS
+# Neon Founder OS
 
 Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
 
-By design, this repo ships **only** the immutable constitution, Kaneo MCP wiring, a blank memory slate, and two meta-skills (`meta-learning` and `memory-gardener`). Everything else—how to hire and onboard workers, run Kaneo, QA builds, deploy, and acquire customers—is for the Founder to figure out and encode into `skills/` over 30 days.
+By design, this repo ships **only** the immutable constitution, a blank memory slate, three core skills (`meta-learning`, `memory-gardener`, `documentary-capture`), and a v1 capture toolkit (`scripts/capture/`). It intentionally includes **no hardcoded `.mcp.json` or pre-wired Kaneo configs**. Everything else—wiring up Kaneo, Coolify, company email (Cloudflare Email Routing + Resend + agent MCPs), hiring workers, QAing builds, and acquiring customers—is for the Founder to figure out and encode into `skills/` over 30 days.
+
+## Architecture Split
+
+- **Repose host (`$FOUNDER_HOST`, e.g. Mac mini):** Runs the Founder microVM (zero app code) and isolated coding worker microVMs.
+- **Latitude server (separate tiny ops box):** Runs the company's self-hosted services (Coolify, Kaneo, company mail services, deployed products). Keeps company state outside the Repose compute blast radius.
+- **Wallet:** Hard-capped Privacy.com virtual card stored as Repose secret(s) on the **Founder VM only**, never shared with worker VMs.
 
 ## Day 0 Setup
 
 ### 1. Prepare Infrastructure
-1. Connect your isolated host (Latitude bare-metal Own Hardware host or Mac mini) to Repose.
-2. Deploy **Kaneo** on Coolify, create a project, and generate a personal API key (`Settings -> Account -> Developer Settings`).
-3. Give the Founder its own Google account, dedicated inbox (`support@` or AgentMail), and Repose Connectors (GitHub, Coolify, Cloudflare / Vercel).
-4. Push this repo to a private GitHub repo and create a `small` (4 GB, `tmux`) Founder machine cloned from it on your isolated host.
+1. Connect your Repose host (Mac mini or isolated Own Hardware host) to Repose for the Founder VM and worker VMs.
+2. Provision a small **Latitude** server for the company's self-hosted stack (Coolify, Kaneo, deployed apps). Confirm your Latitude credit runway covers the full 30-day run plus buffer.
+3. Give the Founder its own Google account and Repose Connectors (GitHub, Coolify, Cloudflare) with narrow grants.
+4. Create a `small` (4 GB, `tmux`) Founder machine on `$FOUNDER_HOST` cloned from this repo.
 
 ### 2. Set Secrets & Notifications
 ```bash
 # On your laptop: create a scoped Repose token for the Founder
-repose tokens create founder-os \
+repose tokens create neon-founder \
   --scope read,projects,triggers,agents,config,secrets \
   --expires 45
 
-# Store secrets on the Founder project (never commit values)
+# Store secrets on the Founder project ONLY (never share card or REPOSE_TOKEN with workers)
 repose secrets set REPOSE_TOKEN
-repose secrets set KANEO_API_URL        # e.g. https://kaneo.yourdomain.com (no trailing /api)
+repose secrets set FOUNDER_HOST         # Repose host id/name (e.g. Mac mini)
+repose secrets set FOUNDER_OS_REPO      # e.g. github.com/Heracraft/neon-founder
+repose secrets set PRIVACY_CARD_NUMBER  # Hard-capped Privacy.com card (paused or strict cap)
+repose secrets set PRIVACY_CARD_EXP
+repose secrets set PRIVACY_CARD_CVV
+
+# Optional ops-box credentials once Latitude / Kaneo are ready (or let Founder provision them)
+repose secrets set KANEO_API_URL
 repose secrets set KANEO_API_KEY
-repose secrets set FOUNDER_HOST         # Own Hardware host id/name for worker machines
-repose secrets set FOUNDER_OS_REPO      # e.g. github.com/YOUR_ORG/founder-os
 
 # Enable notifications so repose-ask pauses cleanly for you to hit Record
 repose notify set --gchat 'YOUR_WEBHOOK_URL'
@@ -32,9 +43,17 @@ repose notify test
 ```
 
 ### 3. Set Day 0 Parameters
-Edit `memory/INDEX.md` (start date, timezone, Kaneo board URL) and `memory/budget.md` (30-day USD cap).
+Edit `memory/INDEX.md` (start date, timezone, ops server details) and `memory/budget.md` (30-day USD cap matching the Privacy card hard limit).
 
-### 4. Register Triggers
+### 4. Capture Setup (v1 — see `skills/documentary-capture/SKILL.md`)
+- `scripts/capture/browser-recorder.sh` — activity-triggered 1080p browser capture daemon on `DISPLAY=:99`.
+- `scripts/capture/session-wrap.sh` — `asciinema` terminal recorder wrapper.
+- `scripts/capture/clip-mark.sh` — appends timestamped beats to `content/chronicle.jsonl`.
+- `scripts/capture/dailies-index.py` — generates `content/dailies/YYYY-MM-DD.md` nightly.
+
+Video captures write to `captures/` (gitignored; never committed).
+
+### 5. Register Triggers
 Replace `America/New_York` with your timezone and run from your laptop:
 
 ```bash
@@ -48,15 +67,13 @@ repose triggers add qa-ship --every 'daily 16:00 America/New_York' --start --tim
   -p '16:00 QA & Ship. Read AGENTS.md and memory/INDEX.md. Test whatever your workers built in repose browser and decide what ships or goes back.'
 
 repose triggers add retro --every 'daily 20:00 America/New_York' --start --catch-up --timeout 60m \
-  -p '20:00 Evening retro. Read AGENTS.md and memory/INDEX.md. Distill today'\''s lessons, update skills only where evidence warrants it, write a 1-page Producer'\''s Brief in content/YYYY-MM-DD.md, commit, and notify the human.'
+  -p '20:00 Evening retro. Read AGENTS.md and memory/INDEX.md. Distill today'\''s lessons, update skills only where evidence warrants it, write a 1-page Producer'\''s Brief in content/YYYY-MM-DD.md, run scripts/capture/dailies-index.py, commit, and notify the human.'
 
 repose triggers add garden --every 'daily 03:00 America/New_York' --start --timeout 45m \
   -p '03:00 Nightly memory gardening. Run the memory-gardener skill and commit.'
 ```
 
-*(If the Founder later wants event-driven Kaneo or payment webhooks, it holds the `triggers` scope and can wire them itself with a signature gate.)*
-
-### 5. Kick Off Day 1
+### 6. Kick Off Day 1
 ```bash
 repose triggers fire standup
 ```

@@ -6,3 +6,8 @@ context
 *.log
 .DS_Store
 Thumbs.db
+captures/
+*.mp4
+*.mkv
+*.webm
+*.cast
