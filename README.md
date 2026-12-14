@@ -2,7 +2,7 @@
 
 Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
 
-By design, this repo ships **only** the immutable constitution, a blank memory slate, three core skills (`meta-learning`, `memory-gardener`, `documentary-capture`), and a v2 capture toolkit (`scripts/capture/`). It intentionally includes **no hardcoded `.mcp.json` or pre-wired Kaneo configs**. Everything else—wiring up Kaneo, Coolify, company email (Cloudflare Email Routing + Resend + agent MCPs), hiring workers, QAing builds, and acquiring customers—is for the Founder to figure out and encode into `skills/` over 30 days.
+By design, this repo ships **only** the immutable constitution, a blank memory slate (`INDEX.md`, `budget.md`, `graveyard.md`), four core skills (`meta-learning`, `reality-check`, `memory-gardener`, `documentary-capture`), and a v2 capture toolkit (`scripts/capture/`). It contains **no hardcoded `.mcp.json` or pre-wired Kaneo configs**. Everything else (wiring up Kaneo, Coolify, company email with Cloudflare Email Routing + Resend + agent MCPs, hiring workers, QAing builds, and acquiring customers) is for the Founder to figure out and encode into `skills/` over 30 days. `reality-check` runs a blinded cross-model Short-Seller (`claude fable -> agy carbon -> claude opus`) before high-leverage bets so the Founder avoids dead markets.
 
 ## Architecture Split
 
