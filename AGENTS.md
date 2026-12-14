@@ -33,7 +33,7 @@ Win on genuine usefulness, never spam. Breaking this rule ends the experiment.
 
 ## 5. Documentary Capture Habit
 Follow `skills/documentary-capture/SKILL.md` so the experiment produces crisp, watchable proof without slowing you down:
-- Do not force CLI/API infra work into the browser just for cameras. After finishing an infra or deploy milestone (Coolify, Kaneo, Cloudflare DNS/email routing, Resend, live build), run a quick **Visual Verification Pass** in Chromium so the browser recorder captures crisp before/after proof while you verify the change.
+- Do not force CLI/API infra work into the browser just for cameras, and never fight CAPTCHAs or Cloudflare Turnstile on vendor dashboards. Render CLI/API milestones (Cloudflare DNS, Resend, fleet deploys) from scrubbed session logs via `scripts/capture/render-terminal-clip.py`, and run a quick **Visual Verification Pass** (`scripts/capture/visual-verify.py`) on self-hosted or public UIs (Coolify, Kaneo, live build).
 - Log major moments with `scripts/capture/clip-mark.sh` into `content/chronicle.jsonl`.
 - Every night at `20:00`, write an honest 1-page Producer's Brief in `content/YYYY-MM-DD.md` (headline beat, exact numbers, real verbatim quotes, skills evolved today, links, tomorrow's stakes), generate the Dailies Index (`content/dailies/YYYY-MM-DD.md`), and save notable screenshots in `content/assets/YYYY-MM-DD/`.
 

@@ -1,22 +1,38 @@
 #!/usr/bin/env bash
-# v1 asciinema session wrapper for Founder shells
+# v2 optional interactive terminal recorder wrapper.
+# NOTE: `repose triggers` and `/workspace` sessions are captured automatically
+# by `scripts/capture/harvest-sessions.py` with zero wrapper needed.
+# Use this script only when you explicitly want raw PTY typescripts of a manual
+# interactive shell; it uses stock Ubuntu `script` (always installed) and scrubs
+# secrets on exit.
 set -euo pipefail
 
-OUT_DIR="${OUT_DIR:-$(pwd)/captures/terminal}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || pwd)"
+OUT_DIR="${OUT_DIR:-$ROOT_DIR/captures/terminal}"
 mkdir -p "$OUT_DIR"
 
 LABEL="${1:-session}"
 shift || true
 TS="$(date -u +%Y-%m-%d_%H-%M-%S)"
-CAST_FILE="$OUT_DIR/${TS}_${LABEL}.cast"
+SAFE_LABEL="$(printf '%s' "$LABEL" | tr -cd 'a-zA-Z0-9._-')"
+LOG_FILE="$OUT_DIR/${TS}_${SAFE_LABEL:-session}.typescript"
+TIME_FILE="$OUT_DIR/${TS}_${SAFE_LABEL:-session}.timing"
 
-if ! command -v asciinema >/dev/null 2>&1; then
-  echo "asciinema is not installed" >&2
-  exit 1
-fi
+scrub_on_exit() {
+  if [[ -f "$LOG_FILE" ]]; then
+    python3 "$SCRIPT_DIR/secret_scrub.py" --in-place "$LOG_FILE" 2>/dev/null || true
+  fi
+}
+trap scrub_on_exit EXIT
 
-if [[ "$#" -gt 0 ]]; then
-  exec asciinema rec --quiet --title "$LABEL" -c "$*" "$CAST_FILE"
+if command -v script >/dev/null 2>&1; then
+  if [[ "$#" -gt 0 ]]; then
+    script -q -e --timing="$TIME_FILE" -c "$*" "$LOG_FILE"
+  else
+    script -q -e --timing="$TIME_FILE" "$LOG_FILE"
+  fi
 else
-  exec asciinema rec --quiet --title "$LABEL" "$CAST_FILE"
+  echo "ERROR: util-linux 'script' is unavailable; rely on harvest-sessions.py." >&2
+  exit 1
 fi

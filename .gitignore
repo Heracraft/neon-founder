@@ -11,3 +11,5 @@ captures/
 *.mkv
 *.webm
 *.cast
+__pycache__/
+*.pyc

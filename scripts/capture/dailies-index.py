@@ -1,58 +1,184 @@
 #!/usr/bin/env python3
-"""Compile a nightly Dailies Index markdown sheet from chronicle, git log, and captures."""
+"""Compile a nightly Dailies Index markdown sheet from chronicle, sessions, fleet, clips, and assets.
+
+Automatically scrubs output through secret-scrub.py and reports disk budget &
+quarantine status without exposing sensitive filenames or contents.
+"""
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import secret_scrub  # noqa: E402
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    if not path.is_file():
+        return rows
+    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+            if isinstance(obj, dict):
+                rows.append(obj)
+        except json.JSONDecodeError:
+            continue
+    return rows
+
+
+def _dir_bytes(path: Path) -> int:
+    if not path.exists():
+        return 0
+    total = 0
+    for p in path.rglob("*"):
+        if p.is_file():
+            try:
+                total += p.stat().st_size
+            except OSError:
+                pass
+    return total
+
+
+def _fmt_mb(n_bytes: int) -> str:
+    return f"{n_bytes / (1024 * 1024):.1f} MB"
 
 
 def main() -> int:
-    day = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().isoformat()
-    root = Path(__file__).resolve().parents[2]
+    ap = argparse.ArgumentParser(description="Compile nightly Dailies Index markdown sheet.")
+    ap.add_argument("date", nargs="?", default=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))
+    ap.add_argument("--harvest", action="store_true", help="Run harvest-sessions.py and ingest-fleet.py first")
+    ap.add_argument("--max-gb", type=float, default=float(os.environ.get("CAPTURE_MAX_GB", "8.0")))
+    ap.add_argument("--quarantine-dir", default=os.environ.get("QUARANTINE_DIR", "~/.repose/neon-quarantine"))
+    ap.add_argument("--secrets-dir", default=str(secret_scrub.DEFAULT_SECRETS_DIR))
+    ap.add_argument("--no-secrets-dir", action="store_true")
+    args = ap.parse_args()
+
+    day = args.date
+    script_dir = Path(__file__).resolve().parent
+    root = script_dir.parents[1]
+
+    if args.harvest:
+        subprocess.run([sys.executable, str(script_dir / "harvest-sessions.py"), "--date", day], check=False)
+        subprocess.run([sys.executable, str(script_dir / "ingest-fleet.py"), "--date", day], check=False)
+
+    scrubber = secret_scrub.SecretScrubber(None if args.no_secrets_dir else Path(args.secrets_dir))
+
     chronicle = root / "content" / "chronicle.jsonl"
     out_dir = root / "content" / "dailies"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"{day}.md"
 
-    beats = []
-    if chronicle.exists():
-        for line in chronicle.read_text().splitlines():
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            if str(row.get("ts", "")).startswith(day):
-                beats.append(row)
+    beats = [r for r in _read_jsonl(chronicle) if str(r.get("ts", "")).startswith(day)]
+    session_events = _read_jsonl(root / "captures" / "sessions" / f"{day}.jsonl")
+    fleet_events = _read_jsonl(root / "captures" / "fleet" / f"{day}.jsonl")
 
     git_log = subprocess.run(
-        ["git", "-C", str(root), "log", f"--since={day} 00:00:00", f"--until={day} 23:59:59", "--oneline", "--", "skills/", "memory/"],
+        ["git", "-C", str(root), "log", f"--since={day} 00:00:00Z", f"--until={day} 23:59:59Z", "--oneline", "--", "skills/", "memory/"],
         capture_output=True,
         text=True,
         check=False,
     ).stdout.strip().splitlines()
 
-    browser_clips = sorted((root / "captures" / "browser").glob(f"{day}*")) if (root / "captures" / "browser").exists() else []
-    term_casts = sorted((root / "captures" / "terminal").glob(f"{day}*")) if (root / "captures" / "terminal").exists() else []
+    browser_dir = root / "captures" / "browser"
+    browser_clips = sorted(browser_dir.glob(f"{day}*.mp4")) if browser_dir.exists() else []
+    rendered_dir = root / "captures" / "rendered"
+    rendered_clips = sorted(rendered_dir.glob(f"{day}*.mp4")) if rendered_dir.exists() else []
+    assets_dir = root / "content" / "assets" / day
+    assets = sorted(assets_dir.glob("*.png")) if assets_dir.exists() else []
+
+    # Format browser clip rows using sidecar .meta.json when present
+    clip_lines: list[str] = []
+    for p in browser_clips:
+        sz_kb = p.stat().st_size // 1024
+        meta_p = p.with_suffix(".meta.json")
+        extra = ""
+        if meta_p.exists():
+            try:
+                m = json.loads(meta_p.read_text(encoding="utf-8"))
+                dur = m.get("duration_s", "?")
+                urls = ", ".join(m.get("urls", [])[:3])
+                extra = f" | {dur}s | {urls}" if urls else f" | {dur}s"
+            except Exception:
+                pass
+        clip_lines.append(f"- `{p.name}` ({sz_kb} KB{extra})")
+
+    # Summarize sessions by agent
+    by_agent: dict[str, int] = {}
+    highlights: list[str] = []
+    for ev in session_events:
+        ag = str(ev.get("agent", "unknown"))
+        by_agent[ag] = by_agent.get(ag, 0) + 1
+        if ev.get("kind") in ("trigger_run", "command") and len(highlights) < 12:
+            highlights.append(f"- `{ev.get('ts', '')}` **[{ag}]** {ev.get('summary', '')}")
+
+    fleet_lines = [
+        f"- `{ev.get('ts', '')}` **[{ev.get('source', 'fleet')}]** {ev.get('summary', '')}"
+        for ev in fleet_events[:25]
+    ]
+
+    # Disk & Quarantine Health (never list sensitive quarantined filenames)
+    captures_bytes = _dir_bytes(root / "captures")
+    du = shutil.disk_usage(root)
+    free_gb = du.free / (1024 ** 3)
+    used_pct = (du.used / du.total) * 100.0 if du.total else 0.0
+    q_dir = Path(args.quarantine_dir).expanduser()
+    q_count = len(list(q_dir.glob("*.mp4"))) if q_dir.is_dir() else 0
+    budget_status = "OK"
+    if used_pct >= 85.0 or free_gb < 3.0:
+        budget_status = "WARNING: Low disk — offload captures via `repose cp` and run `sudo fstrim /home/dev`"
+    elif captures_bytes > args.max_gb * (1024 ** 3):
+        budget_status = "OVER CAP: Prune oldest unstarred browser clips"
+
+    beat_lines = []
+    for b in beats:
+        src = f" ({b['source']})" if b.get("source") and b["source"] != "founder" else ""
+        media = f" -> `{b['media']}`" if b.get("media") else ""
+        beat_lines.append(f"- `{b['ts']}` **[{b['category']}]**{src} {b['note']}{media}")
 
     lines = [
         f"# Dailies Index — {day}",
         "",
         "## Chronicle Beats",
-        *([f"- `{b['ts']}` **[{b['category']}]** {b['note']}" for b in beats] or ["- None recorded."]),
+        *(beat_lines or ["- None recorded."]),
+        "",
+        "## Fleet & Ops Timeline (Kaneo / Coolify / Workers)",
+        *(fleet_lines or ["- None ingested."]),
+        "",
+        "## Visual Verification Assets (1080p Retina PNG)",
+        *([f"- `content/assets/{day}/{p.name}` ({p.stat().st_size // 1024} KB)" for p in assets] or ["- None."]),
+        "",
+        "## Browser Clips (1080p Crash-Safe fMP4)",
+        *(clip_lines or ["- None."]),
+        "",
+        "## Rendered Ops Replay Clips (1080p)",
+        *([f"- `{p.name}` ({p.stat().st_size // 1024} KB)" for p in rendered_clips] or ["- None."]),
+        "",
+        "## Agent & Trigger Sessions Harvested",
+        (f"- Events: **{len(session_events)}** (" + ", ".join(f"{k}: {v}" for k, v in sorted(by_agent.items())) + ")") if session_events else "- None harvested.",
+        *highlights,
         "",
         "## Skills & Memory Commits",
         *([f"- `{c}`" for c in git_log] or ["- None."]),
         "",
-        "## Browser Clips",
-        *([f"- `{p.name}` ({p.stat().st_size // 1024} KB)" for p in browser_clips] or ["- None."]),
-        "",
-        "## Terminal Casts",
-        *([f"- `{p.name}` ({p.stat().st_size // 1024} KB)" for p in term_casts] or ["- None."]),
+        "## Storage & Opsec Health",
+        f"- `captures/` total: **{_fmt_mb(captures_bytes)}** (cap: {args.max_gb:.1f} GB)",
+        f"- Volume free: **{free_gb:.1f} GB** ({used_pct:.1f}% used) — {budget_status}",
+        f"- Quarantined clips (`~/.repose/neon-quarantine`, `/workspace`-blocked): **{q_count}**",
         "",
     ]
-    out_file.write_text("\n".join(lines))
+
+    body = scrubber.scrub_text("\n".join(lines))
+    out_file.write_text(body, encoding="utf-8")
     print(f"Wrote {out_file}")
     return 0
 

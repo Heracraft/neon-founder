@@ -2,7 +2,7 @@
 
 Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
 
-By design, this repo ships **only** the immutable constitution, a blank memory slate, three core skills (`meta-learning`, `memory-gardener`, `documentary-capture`), and a v1 capture toolkit (`scripts/capture/`). It intentionally includes **no hardcoded `.mcp.json` or pre-wired Kaneo configs**. Everything else—wiring up Kaneo, Coolify, company email (Cloudflare Email Routing + Resend + agent MCPs), hiring workers, QAing builds, and acquiring customers—is for the Founder to figure out and encode into `skills/` over 30 days.
+By design, this repo ships **only** the immutable constitution, a blank memory slate, three core skills (`meta-learning`, `memory-gardener`, `documentary-capture`), and a v2 capture toolkit (`scripts/capture/`). It intentionally includes **no hardcoded `.mcp.json` or pre-wired Kaneo configs**. Everything else—wiring up Kaneo, Coolify, company email (Cloudflare Email Routing + Resend + agent MCPs), hiring workers, QAing builds, and acquiring customers—is for the Founder to figure out and encode into `skills/` over 30 days.
 
 ## Architecture Split
 
@@ -45,13 +45,18 @@ repose notify test
 ### 3. Set Day 0 Parameters
 Edit `memory/INDEX.md` (start date, timezone, ops server details) and `memory/budget.md` (30-day USD cap matching the Privacy card hard limit).
 
-### 4. Capture Setup (v1 — see `skills/documentary-capture/SKILL.md`)
-- `scripts/capture/browser-recorder.sh` — activity-triggered 1080p browser capture daemon on `DISPLAY=:99`.
-- `scripts/capture/session-wrap.sh` — `asciinema` terminal recorder wrapper.
-- `scripts/capture/clip-mark.sh` — appends timestamped beats to `content/chronicle.jsonl`.
-- `scripts/capture/dailies-index.py` — generates `content/dailies/YYYY-MM-DD.md` nightly.
+### 4. Capture Setup (v2 — see `skills/documentary-capture/SKILL.md`)
+Uses only stock Repose Ubuntu 24.04 tools (`python3`, `PIL`, `numpy`, `ffmpeg`, `ffprobe`, `jq`). Verify Day 0 health with `python3 scripts/capture/doctor.py` and install persistent user systemd units with `scripts/capture/install-systemd.sh`:
+- `scripts/capture/browser-recorder.py` (`browser-recorder.sh`) — passive CDP-first crash-safe 1080p fragmented-MP4 daemon on `127.0.0.1:9225` with spinner filtering, resize survival, disk cap, and sensitive-screen pause/quarantine.
+- `scripts/capture/visual-verify.py` — native `1920x1080` retina (`1536x864 @ 1.25x`) screenshot helper for self-hosted/public UIs with CAPTCHA & sensitive-form guard.
+- `scripts/capture/harvest-sessions.py` — universal agent transcript + Repose trigger run harvester (works across `repose triggers`, `/workspace`, and `tmux` with zero `asciinema` dependency).
+- `scripts/capture/ingest-fleet.py` — metadata-only Kaneo, Coolify, and Worker VM timeline unifier.
+- `scripts/capture/render-terminal-clip.py` — deterministic `1920x1080` studio terminal & ops-HUD replay renderer for CLI/API infra beats.
+- `scripts/capture/secret_scrub.py` — in-memory `/run/repose/secrets/*`, Luhn card, token, and URL query scrubber.
+- `scripts/capture/clip-mark.sh` — appends secret-scrubbed timestamped beats to `content/chronicle.jsonl`.
+- `scripts/capture/dailies-index.py` — harvests sessions/fleet and compiles `content/dailies/YYYY-MM-DD.md` nightly with disk & opsec health.
 
-Video captures write to `captures/` (gitignored; never committed).
+Video captures and harvested logs write to `captures/` (gitignored; never committed). Quarantined sensitive clips (if `--sensitive-mode quarantine` is enabled) write to `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace` File Viewer).
 
 ### 5. Register Triggers
 Replace `America/New_York` with your timezone and run from your laptop:
@@ -67,7 +72,7 @@ repose triggers add qa-ship --every 'daily 16:00 America/New_York' --start --tim
   -p '16:00 QA & Ship. Read AGENTS.md and memory/INDEX.md. Test whatever your workers built in repose browser and decide what ships or goes back.'
 
 repose triggers add retro --every 'daily 20:00 America/New_York' --start --catch-up --timeout 60m \
-  -p '20:00 Evening retro. Read AGENTS.md and memory/INDEX.md. Distill today'\''s lessons, update skills only where evidence warrants it, write a 1-page Producer'\''s Brief in content/YYYY-MM-DD.md, run scripts/capture/dailies-index.py, commit, and notify the human.'
+  -p '20:00 Evening retro. Read AGENTS.md and memory/INDEX.md. Distill today'\''s lessons, update skills only where evidence warrants it, write a 1-page Producer'\''s Brief in content/YYYY-MM-DD.md, run python3 scripts/capture/dailies-index.py --harvest, commit, and notify the human.'
 
 repose triggers add garden --every 'daily 03:00 America/New_York' --start --timeout 45m \
   -p '03:00 Nightly memory gardening. Run the memory-gardener skill and commit.'
