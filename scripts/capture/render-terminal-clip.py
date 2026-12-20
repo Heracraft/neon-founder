@@ -65,9 +65,19 @@ def detect_tag(ev: dict[str, Any]) -> tuple[str, tuple[int, int, int]]:
     blob = " ".join(
         str(ev.get(k, "")) for k in ("source", "agent", "tool", "category", "kind", "summary")
     ).lower()
+    status = str(ev.get("status", "ok")).lower()
+    category = str(ev.get("category", "")).lower()
+    kind = str(ev.get("kind", "")).lower()
     if "repose-ask" in blob or "gate" in blob or "spend" in blob:
         return "GATE", PALETTE["amber"]
-    if "fail" in blob or "error" in blob or "oom" in blob or str(ev.get("status", "")).startswith("exit:"):
+    is_status_err = (
+        ("fail" in status)
+        or ("err" in status)
+        or status.startswith("exit:")
+        or status in ("alert", "oom", "blocked")
+    )
+    is_alert_kind = category in ("alert", "error", "failure", "incident", "oom") or kind in ("alert", "error", "failure", "incident", "oom")
+    if is_status_err or is_alert_kind or (status != "ok" and ("fail" in blob or "error" in blob or "oom" in blob)):
         return "ALERT", PALETTE["crimson"]
     if "coolify" in blob or "deploy" in blob:
         return "COOLIFY", PALETTE["emerald"]
@@ -99,7 +109,7 @@ def detect_services(events: list[dict[str, Any]]) -> dict[str, str]:
     for ev in events:
         blob = " ".join(str(ev.get(k, "")) for k in ("source", "tool", "category", "summary", "detail")).lower()
         status = str(ev.get("status", "ok")).lower()
-        failed = ("fail" in status) or ("err" in status) or status.startswith("exit:") or ("error" in blob and "resolved" not in blob and "fixed" not in blob)
+        failed = ("fail" in status) or ("err" in status) or status.startswith("exit:") or (status != "ok" and "error" in blob and "resolved" not in blob and "fixed" not in blob)
         state = "error" if failed else "ok"
         if "coolify" in blob or "deploy" in blob:
             services["Coolify Ops"] = state
@@ -116,7 +126,12 @@ def detect_services(events: list[dict[str, Any]]) -> dict[str, str]:
     return services
 
 
-def normalize_input_rows(paths: list[Path], scrubber: secret_scrub.SecretScrubber, limit: int) -> list[dict[str, Any]]:
+def normalize_input_rows(
+    paths: list[Path],
+    scrubber: secret_scrub.SecretScrubber,
+    limit: int,
+    date_filter: str = "",
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for path in paths:
         if not path.is_file():
@@ -134,10 +149,14 @@ def normalize_input_rows(paths: list[Path], scrubber: secret_scrub.SecretScrubbe
             summary = str(clean.get("summary") or clean.get("note") or "").strip()
             if not summary:
                 continue
+            ts = str(clean.get("ts") or "")
+            if date_filter and not ts.startswith(date_filter):
+                continue
             rows.append({
-                "ts": str(clean.get("ts") or ""),
+                "ts": ts,
                 "source": str(clean.get("source") or clean.get("agent") or "founder"),
                 "kind": str(clean.get("kind") or clean.get("category") or "event"),
+                "category": str(clean.get("category") or ""),
                 "tool": str(clean.get("tool") or ""),
                 "summary": summary,
                 "detail": str(clean.get("detail") or "").strip(),
@@ -324,13 +343,14 @@ def main() -> int:
     ap.add_argument("--max-events", type=int, default=24)
     ap.add_argument("--seconds-per-event", type=float, default=1.4)
     ap.add_argument("--max-duration", type=float, default=40.0)
+    ap.add_argument("--date", default="", help="Optional YYYY-MM-DD filter for multi-day JSONL inputs")
     ap.add_argument("--snapshot-png", type=Path, help="Optional path to save a 1920x1080 preview PNG keyframe")
     ap.add_argument("--secrets-dir", default=str(secret_scrub.DEFAULT_SECRETS_DIR))
     ap.add_argument("--no-secrets-dir", action="store_true")
     args = ap.parse_args()
 
     scrubber = secret_scrub.SecretScrubber(None if args.no_secrets_dir else Path(args.secrets_dir))
-    events = normalize_input_rows(args.inputs, scrubber, args.max_events)
+    events = normalize_input_rows(args.inputs, scrubber, args.max_events, date_filter=args.date)
     if not events:
         print("ERROR: No renderable events found in input JSONL(s).", file=sys.stderr)
         return 2

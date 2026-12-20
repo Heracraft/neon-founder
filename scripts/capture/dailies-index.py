@@ -15,9 +15,39 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import secret_scrub  # noqa: E402
+
+
+def _resolve_tz(tz_name: str | None) -> dt.tzinfo:
+    if tz_name:
+        try:
+            return ZoneInfo(tz_name)
+        except Exception:
+            pass
+    env_tz = os.environ.get("TZ", "").strip()
+    if env_tz:
+        try:
+            return ZoneInfo(env_tz)
+        except Exception:
+            pass
+    return dt.datetime.now().astimezone().tzinfo or dt.timezone.utc
+
+
+def _matches_day(ts_str: str, day: str, tz: dt.tzinfo) -> bool:
+    if not ts_str:
+        return False
+    if ts_str.startswith(day):
+        return True
+    try:
+        parsed = dt.datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(tz).date().isoformat() == day
+    except ValueError:
+        return False
 
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -55,21 +85,24 @@ def _fmt_mb(n_bytes: int) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Compile nightly Dailies Index markdown sheet.")
-    ap.add_argument("date", nargs="?", default=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))
+    ap.add_argument("date", nargs="?", default=None, help="YYYY-MM-DD (defaults to today in --tz / TZ / local timezone)")
+    ap.add_argument("--tz", default="", help="IANA timezone (e.g. America/New_York); defaults to TZ env or system local")
     ap.add_argument("--harvest", action="store_true", help="Run harvest-sessions.py and ingest-fleet.py first")
     ap.add_argument("--max-gb", type=float, default=float(os.environ.get("CAPTURE_MAX_GB", "8.0")))
     ap.add_argument("--quarantine-dir", default=os.environ.get("QUARANTINE_DIR", "~/.repose/neon-quarantine"))
-    ap.add_argument("--secrets-dir", default=str(secret_scrub.DEFAULT_SECRETS_DIR))
+    ap.add_argument("--secrets-dir", default=os.environ.get("SECRETS_DIR") or str(secret_scrub.DEFAULT_SECRETS_DIR))
     ap.add_argument("--no-secrets-dir", action="store_true")
     args = ap.parse_args()
 
-    day = args.date
+    tz = _resolve_tz(args.tz)
+    day = args.date or dt.datetime.now(tz).date().isoformat()
     script_dir = Path(__file__).resolve().parent
     root = script_dir.parents[1]
 
+    secret_flags = ["--no-secrets-dir"] if args.no_secrets_dir else ["--secrets-dir", args.secrets_dir]
     if args.harvest:
-        subprocess.run([sys.executable, str(script_dir / "harvest-sessions.py"), "--date", day], check=False)
-        subprocess.run([sys.executable, str(script_dir / "ingest-fleet.py"), "--date", day], check=False)
+        subprocess.run([sys.executable, str(script_dir / "harvest-sessions.py"), "--date", day, *secret_flags], check=False)
+        subprocess.run([sys.executable, str(script_dir / "ingest-fleet.py"), "--date", day, *secret_flags], check=False)
 
     scrubber = secret_scrub.SecretScrubber(None if args.no_secrets_dir else Path(args.secrets_dir))
 
@@ -78,12 +111,21 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"{day}.md"
 
-    beats = [r for r in _read_jsonl(chronicle) if str(r.get("ts", "")).startswith(day)]
+    beats = [r for r in _read_jsonl(chronicle) if _matches_day(str(r.get("ts", "")), day, tz)]
     session_events = _read_jsonl(root / "captures" / "sessions" / f"{day}.jsonl")
     fleet_events = _read_jsonl(root / "captures" / "fleet" / f"{day}.jsonl")
 
+    try:
+        day_start = dt.datetime.fromisoformat(f"{day}T00:00:00").replace(tzinfo=tz)
+        day_end = dt.datetime.fromisoformat(f"{day}T23:59:59").replace(tzinfo=tz)
+        since_arg = day_start.isoformat()
+        until_arg = day_end.isoformat()
+    except ValueError:
+        since_arg = f"{day} 00:00:00Z"
+        until_arg = f"{day} 23:59:59Z"
+
     git_log = subprocess.run(
-        ["git", "-C", str(root), "log", f"--since={day} 00:00:00Z", f"--until={day} 23:59:59Z", "--oneline", "--", "skills/", "memory/"],
+        ["git", "-C", str(root), "log", f"--since={since_arg}", f"--until={until_arg}", "--oneline", "--", "skills/", "memory/"],
         capture_output=True,
         text=True,
         check=False,

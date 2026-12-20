@@ -21,7 +21,11 @@ TIME_FILE="$OUT_DIR/${TS}_${SAFE_LABEL:-session}.timing"
 
 scrub_on_exit() {
   if [[ -f "$LOG_FILE" ]]; then
-    python3 "$SCRIPT_DIR/secret_scrub.py" --in-place "$LOG_FILE" 2>/dev/null || true
+    if [[ -n "${SECRETS_DIR:-}" ]]; then
+      python3 "$SCRIPT_DIR/secret_scrub.py" --secrets-dir "$SECRETS_DIR" --in-place "$LOG_FILE" 2>/dev/null || true
+    else
+      python3 "$SCRIPT_DIR/secret_scrub.py" --in-place "$LOG_FILE" 2>/dev/null || true
+    fi
   fi
 }
 trap scrub_on_exit EXIT

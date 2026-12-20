@@ -25,7 +25,11 @@ TOKEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"), "[REDACTED:PRIVATE_KEY]"),
     (re.compile(r"\b(?:sk_live|sk_test|rk_live|rk_test|pk_live|pk_test)_[A-Za-z0-9]{16,}\b"), "[REDACTED:STRIPE_KEY]"),
     (re.compile(r"\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{18,}\b"), "[REDACTED:API_KEY]"),
+    (re.compile(r"(?<![A-Za-z0-9])re_(?:live|test)_[A-Za-z0-9_-]{12,}\b"), "[REDACTED:RESEND_KEY]"),
     (re.compile(r"\bre_[A-Za-z0-9_]{18,}\b"), "[REDACTED:RESEND_KEY]"),
+    (re.compile(r"\brpt_[A-Za-z0-9_-]{12,}\b"), "[REDACTED:REPOSE_TOKEN]"),
+    (re.compile(r"\bpolar_(?:oat|pat)_[A-Za-z0-9_-]{12,}\b"), "[REDACTED:POLAR_TOKEN]"),
+    (re.compile(r"\bapify_api_[A-Za-z0-9_-]{12,}\b"), "[REDACTED:APIFY_TOKEN]"),
     (re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"), "[REDACTED:GITHUB_TOKEN]"),
     (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}\b"), "[REDACTED:GITHUB_TOKEN]"),
     (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "[REDACTED:AWS_KEY]"),
@@ -44,6 +48,10 @@ SENSITIVE_HOST_SUBSTRINGS = (
     "stripe.com",
     "checkout.stripe.com",
     "billing.stripe.com",
+    "polar.sh",
+    "sandbox.polar.sh",
+    "resend.com",
+    "console.apify.com",
     "paypal.com",
     "dash.cloudflare.com",
     "accounts.google.com",
@@ -192,7 +200,7 @@ class SecretScrubber:
         out = CARD_CANDIDATE_RE.sub(_replace_card, out)
         # Strip query params from embedded URLs containing secret-ish param names
         out = re.sub(
-            r"(https?://[^\s\"'<>?]+)\?([^\s\"'<>]*?(?:token|secret|key|auth|pass|code|sig)=[^\s\"'<>]*)",
+            r"(https?://[^\s\"'<>`)\]}?]+)\?([^\s\"'<>`)\]}]*?(?:token|secret|key|auth|pass|code|sig)=[^\s\"'<>`)\]}]*)",
             r"\1?[REDACTED:QUERY]",
             out,
             flags=re.IGNORECASE,
@@ -211,7 +219,11 @@ class SecretScrubber:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Scrub secrets, card numbers, and tokens from text.")
-    ap.add_argument("--secrets-dir", default=str(DEFAULT_SECRETS_DIR), help="Directory of secret files")
+    ap.add_argument(
+        "--secrets-dir",
+        default=os.environ.get("SECRETS_DIR") or str(DEFAULT_SECRETS_DIR),
+        help="Directory of secret files",
+    )
     ap.add_argument("--no-secrets-dir", action="store_true", help="Skip loading secret files (regex only)")
     ap.add_argument("--in-place", type=Path, help="Scrub a file in place")
     ap.add_argument("--sanitize-url", help="Sanitize a single URL and print it")
