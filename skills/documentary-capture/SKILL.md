@@ -37,9 +37,9 @@ Capture real 1080p browser and terminal video across the 30-day run without inte
      ```
 
 3. **Fleet Ingestion, Visual Verification & Headless Recap:**
-   - **Multi-machine fleet (`scripts/capture/ingest-fleet.py`):** Pulls metadata-only updates from Kaneo, Coolify, and worker VMs (never copying worker source code) into `captures/fleet/YYYY-MM-DD.jsonl`.
+   - **Multi-machine fleet (`scripts/capture/ingest-fleet.py`):** Optionally pulls metadata-only updates from your self-hosted services (e.g. Coolify, Kaneo) and worker VMs (never copying worker source code) into `captures/fleet/YYYY-MM-DD.jsonl`.
    - **Transcript safety net (`scripts/capture/harvest-sessions.py`):** Archives trigger runs (before the 20-run ring buffer evicts them) and native agent transcripts into `captures/sessions/YYYY-MM-DD.jsonl`. Use `scripts/capture/render-terminal-clip.py` only when rendering non-PTY fleet or headless recaps.
-   - **Selective retina screenshots (`scripts/capture/visual-verify.py`):** Snaps native `1920x1080` retina PNGs (`1536x864 @ 1.25x`) of CAPTCHA-free self-hosted and public surfaces (Coolify, Kaneo, live builds) into `content/assets/YYYY-MM-DD/` while refusing sensitive forms and CAPTCHAs.
+   - **Selective retina screenshots (`scripts/capture/visual-verify.py`):** Snaps native `1920x1080` retina PNGs (`1536x864 @ 1.25x`) of CAPTCHA-free self-hosted and public surfaces (e.g. your deploy dashboard, task board, live builds) into `content/assets/YYYY-MM-DD/` while refusing sensitive forms and CAPTCHAs.
 
 4. **Chronicle & Nightly Dailies:**
    - Log story beats via `scripts/capture/clip-mark.sh [--source founder|worker|kaneo|coolify|deploy] [--media path] "<category>" "<note>"` (all fields auto-scrubbed before writing `content/chronicle.jsonl`).

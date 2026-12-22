@@ -2,20 +2,34 @@
 
 Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
 
-By design, this repo ships **only** the immutable constitution, a blank memory slate (`INDEX.md`, `budget.md`, `graveyard.md`, `decisions/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a v2 capture toolkit (`scripts/capture/`). It contains **no hardcoded `.mcp.json` or pre-wired Kaneo configs**. Everything else (wiring up Kaneo, Coolify, company email with Cloudflare Email Routing + Resend + agent MCPs, hiring workers, QAing builds, and acquiring customers) is for the Founder to figure out and encode into `skills/` over 30 days. `reality-check` runs a blinded cross-model Short-Seller (`claude fable -> agy carbon -> claude opus`) for medium bets (`$5-$50` cumulative per vendor/campaign, secondary channels, feature pivots, 3+ day builds), and `decision-council` runs a 5-seat blinded panel (`Fable`, `Carbon`, `Neon`, `Helium`) with deterministic rules before major thesis, primary channel, pricing, pivot, first launch, or `>$50` cumulative bets.
+By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no mandated outside SaaS tools. The Founder chooses what to self-host on its blank Latitude server (deploy platform, task tracker, company email, monitoring, deployed products) and delegates all infrastructure provisioning and product engineering to isolated worker VMs.
 
-## Architecture Split
+## Architecture & Delegation Split
 
-- **Repose host (`$FOUNDER_HOST`, e.g. Mac mini):** Runs the Founder microVM (zero app code) and isolated coding worker microVMs.
-- **Latitude server (separate tiny ops box):** Runs the company's self-hosted services (Coolify, Kaneo, company mail services, deployed products). Keeps company state outside the Repose compute blast radius.
-- **Wallet:** Hard-capped Privacy.com virtual card stored as Repose secret(s) on the **Founder VM only**, never shared with worker VMs.
+- **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Runs strategy, market research, Reality Check / Decision Council gates, delegation, QA, spend/launch approvals, and documentary capture. Writes **zero product code** and performs **zero hands-on self-hosting or server provisioning**.
+- **Ops / Infra Worker VM (on `$FOUNDER_HOST`):** Spun up and directed by the Founder to provision the blank Latitude server, deploy and maintain self-hosted company services (e.g. Coolify, Kaneo, self-hosted mail, monitoring), and run deployments. Receives scoped Latitude server access only.
+- **Coding Worker VMs (on `$FOUNDER_HOST`):** Isolated per-project VMs for application code, untrusted dependencies, and tests. Receive scoped, non-billing app or sandbox keys only.
+- **Latitude Server (blank ops box):** Separate small server hosting the company's self-hosted services and deployed products outside the Repose compute blast radius.
+- **Wallet:** Hard-capped Privacy.com virtual card stored as Repose secrets on the **Founder VM only**, never shared with any worker VM.
+
+## Core Skills & Decision Gates
+
+| Skill | Purpose |
+| --- | --- |
+| `skills/reality-check/SKILL.md` | 1 blinded cross-model Short-Seller (`claude fable -> agy carbon -> claude opus`) required before medium bets (`$5-$50` cumulative per vendor/campaign, secondary channel, feature pivot, or 3+ day build). |
+| `skills/decision-council/SKILL.md` | 5-seat blinded cross-model panel (`Fable`, `Carbon`, `Neon`, `Helium`) with structured JSON ballots and deterministic scoring rules required before major bets (`>$50` cumulative, thesis lock, primary channel, major pivot, or first public launch). |
+| `skills/meta-learning/SKILL.md` | Captures proved operational playbooks into `skills/` and runs 6-12 month wave discovery after a market is killed. |
+| `skills/memory-gardener/SKILL.md` | Nightly `03:00` idempotent cleanup over `memory/` and `skills/` (fixes relative dates, marks superseded decisions without deleting, archives >7-day daily logs, keeps `INDEX.md` under 100 lines). |
+| `skills/documentary-capture/SKILL.md` | Real 1080p browser MP4 recording (passive CDP) and real 1080p terminal video (`tmux` auto-cast + `asciinema` + `agg` + `ffmpeg`) with automatic secret scrubbing. |
+
+Every money spend (even `$1`), new connector grant, major pivot, and first public launch pauses for human approval via `repose-ask`.
 
 ## Day 0 Setup
 
 ### 1. Prepare Infrastructure
 1. Connect your Repose host (Mac mini or isolated Own Hardware host) to Repose for the Founder VM and worker VMs.
-2. Provision a small **Latitude** server for the company's self-hosted stack (Coolify, Kaneo, deployed apps). Confirm your Latitude credit runway covers the full 30-day run plus buffer.
-3. Give the Founder its own Google account and Repose Connectors (GitHub, Coolify, Cloudflare) with narrow grants.
+2. Provision a **blank** small **Latitude** server for the company's self-hosted stack and deployed apps. Confirm your Latitude credit runway covers the full 30-day run plus buffer. Do not pre-install company apps on it; let the Founder spin up an ops worker VM to provision it.
+3. Give the Founder its own Google account (if needed) and attach only the narrow Repose Connectors you choose to allow (for example GitHub, with narrow repo scopes).
 4. Create a `small` (4 GB, `tmux`) Founder machine on `$FOUNDER_HOST` cloned from this repo.
 5. **Sandbox boundary:** Do **not** run Founder write sessions with `agy --sandbox`, because `--sandbox` blocks `.git/index.lock` and breaks commits. Reserve `--sandbox` for read-only `decision-council` and `reality-check` seats.
 
@@ -34,9 +48,9 @@ repose secrets set PRIVACY_CARD_NUMBER  # Hard-capped Privacy.com card (paused o
 repose secrets set PRIVACY_CARD_EXP
 repose secrets set PRIVACY_CARD_CVV
 
-# Optional ops-box credentials once Latitude / Kaneo are ready (or let Founder provision them)
-repose secrets set KANEO_API_URL
-repose secrets set KANEO_API_KEY
+# Blank Latitude server access (scoped for the Ops worker VM to provision Latitude)
+repose secrets set LATITUDE_HOST
+repose secrets set LATITUDE_SSH_KEY
 
 # Enable notifications so repose-ask pauses while you hit Record
 repose notify set --gchat 'YOUR_WEBHOOK_URL'
@@ -44,26 +58,35 @@ repose notify test
 ```
 
 ### 3. Set Day 0 Parameters
-Edit `memory/INDEX.md` (start date, timezone, ops server details) and `memory/budget.md` (30-day USD cap matching the Privacy card hard limit).
+Edit `memory/INDEX.md` (start date, timezone, Repose host, Latitude host) and `memory/budget.md` (30-day USD cap matching the Privacy card hard limit).
 
-### 4. Capture Setup (Real 1080p Video, see `skills/documentary-capture/SKILL.md`)
-Install `asciinema` and `agg` once with `scripts/capture/install-deps.sh`, install persistent user systemd units and automatic `tmux` hooks with `scripts/capture/install-systemd.sh`, and check health with `python3 scripts/capture/doctor.py`:
-- `scripts/capture/browser-recorder.py` (`browser-recorder.sh`): passive CDP-first crash-safe 1080p H.264 browser video daemon on `127.0.0.1:9225` with spinner filtering, resize survival, disk cap, and sensitive-screen pause/quarantine.
+### 4. Real 1080p Video Capture Setup (`skills/documentary-capture/SKILL.md`)
+Install `asciinema` and `agg` once (`x86_64` and `aarch64`), install persistent user systemd units and automatic `tmux` hooks, and verify health:
+
+```bash
+scripts/capture/install-deps.sh
+scripts/capture/install-systemd.sh
+systemctl --user enable --now neon-browser-capture.service neon-session-harvest.timer
+python3 scripts/capture/doctor.py
+```
+
+Key capture components:
+- `scripts/capture/browser-recorder.py`: passive CDP-first crash-safe 1080p H.264 browser video daemon on `127.0.0.1:9225` with spinner filtering, resize survival, 8 GB cap, and sensitive-screen pause/quarantine.
 - `scripts/capture/tmux-cast-recorder.py` (`install-tmux-hooks.sh`): attaches `tmux pipe-pane -o` to every session, window, and scheduled trigger run to record real secret-scrubbed asciinema v2 `.cast` files under `captures/casts/`.
 - `scripts/capture/session-wrap.sh`: wraps manual interactive shells or commands with `asciinema rec` and automatic secret scrubbing (`--render` renders 1080p MP4 on exit).
-- `scripts/capture/render-cast.py`: converts scrubbed `.cast` recordings into crisp `1920x1080` 30fps H.264 `.mp4` videos via `agg` and `ffmpeg` (supports `--date YYYY-MM-DD` batch rendering).
-- `scripts/capture/visual-verify.py`: native `1920x1080` retina (`1536x864 @ 1.25x`) screenshot helper for self-hosted/public UIs with CAPTCHA and sensitive-form guard.
-- `scripts/capture/harvest-sessions.py`, `ingest-fleet.py`, `render-terminal-clip.py`: transcript archive, metadata-only Kaneo/Coolify/Worker fleet timeline, and ops recap renderer for non-PTY events.
+- `scripts/capture/render-cast.py`: converts scrubbed `.cast` recordings into `1920x1080` 30fps H.264 `.mp4` videos via `agg` and `ffmpeg` (supports `--date YYYY-MM-DD` batch rendering).
+- `scripts/capture/visual-verify.py`: native `1920x1080` retina (`1536x864 @ 1.25x`) screenshot helper for CAPTCHA-free self-hosted and public UIs.
+- `scripts/capture/harvest-sessions.py`, `ingest-fleet.py`, `render-terminal-clip.py`: transcript archive and optional fleet/headless timeline supplement.
 - `scripts/capture/secret_scrub.py`, `clip-mark.sh`, `dailies-index.py`: in-memory secret scrubber, scrubbed chronicle logger, and nightly dailies compiler (`--harvest --render-casts`).
 
-Video captures and harvested logs write to `captures/` (gitignored; never committed). Quarantined sensitive clips (if `--sensitive-mode quarantine` is enabled) write to `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace` File Viewer).
+Captures write to `captures/` (gitignored; never committed). Quarantined clips (if `--sensitive-mode quarantine` is enabled) write to `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace` File Viewer).
 
 ### 5. Register Triggers
 Replace `America/New_York` with your timezone and run from your laptop:
 
 ```bash
 repose triggers add standup --every 'daily 08:00 America/New_York' --start --catch-up --timeout 90m \
-  -p '08:00 Standup. Read AGENTS.md and memory/INDEX.md. Check your Kaneo board and workers, decide today'\''s priorities, and move the startup forward.'
+  -p '08:00 Standup. Read AGENTS.md and memory/INDEX.md. Check your task board and workers, decide today'\''s priorities, and move the startup forward.'
 
 repose triggers add midday --every 'daily 12:00 America/New_York' --start --timeout 60m \
   -p '12:00 Midday check-in. Read AGENTS.md and memory/INDEX.md. Unblock stuck work, check inbound signals, and course-correct.'
