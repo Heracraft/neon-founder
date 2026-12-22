@@ -2,15 +2,14 @@
 
 Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
 
-By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no mandated outside SaaS tools. The Founder chooses what to self-host on its blank Latitude server (deploy platform, task tracker, company email, monitoring, deployed products) and delegates all infrastructure provisioning and product engineering to isolated worker VMs.
+By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no mandated outside SaaS tools. The Founder VM is barred from writing product code or doing hands-on server/self-hosting work directly, while having `$REPOSE_TOKEN`, `$FOUNDER_HOST`, and a blank Latitude server so we can see how it chooses its stack and figures out delegation on its own.
 
-## Architecture & Delegation Split
+## Architecture Split
 
-- **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Runs strategy, market research, Reality Check / Decision Council gates, delegation, QA, spend/launch approvals, and documentary capture. Writes **zero product code** and performs **zero hands-on self-hosting or server provisioning**.
-- **Ops / Infra Worker VM (on `$FOUNDER_HOST`):** Spun up and directed by the Founder to provision the blank Latitude server, deploy and maintain self-hosted company services (e.g. Coolify, Kaneo, self-hosted mail, monitoring), and run deployments. Receives scoped Latitude server access only.
-- **Coding Worker VMs (on `$FOUNDER_HOST`):** Isolated per-project VMs for application code, untrusted dependencies, and tests. Receive scoped, non-billing app or sandbox keys only.
-- **Latitude Server (blank ops box):** Separate small server hosting the company's self-hosted services and deployed products outside the Repose compute blast radius.
-- **Wallet:** Hard-capped Privacy.com virtual card stored as Repose secrets on the **Founder VM only**, never shared with any worker VM.
+- **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Holds executive memory, Reality Check / Decision Council gates, QA, spend/launch approvals, and documentary capture. Barred from hands-on product coding or direct server provisioning/self-hosting.
+- **Repose Compute (`$FOUNDER_HOST`):** Available to the Founder via `$REPOSE_TOKEN` to spin up isolated machines however it chooses to structure its team.
+- **Latitude Server (blank ops box):** Separate small server for self-hosted company services and deployed products outside the Repose compute blast radius.
+- **Wallet:** Hard-capped Privacy.com virtual card stored as Repose secrets on the **Founder VM only**, never shared with any other machine.
 
 ## Core Skills & Decision Gates
 
@@ -28,7 +27,7 @@ Every money spend (even `$1`), new connector grant, major pivot, and first publi
 
 ### 1. Prepare Infrastructure
 1. Connect your Repose host (Mac mini or isolated Own Hardware host) to Repose for the Founder VM and worker VMs.
-2. Provision a **blank** small **Latitude** server for the company's self-hosted stack and deployed apps. Confirm your Latitude credit runway covers the full 30-day run plus buffer. Do not pre-install company apps on it; let the Founder spin up an ops worker VM to provision it.
+2. Provision a **blank** small **Latitude** server for the company's self-hosted stack and deployed apps. Confirm your Latitude credit runway covers the full 30-day run plus buffer. Leave it blank on Day 0.
 3. Give the Founder its own Google account (if needed) and attach only the narrow Repose Connectors you choose to allow (for example GitHub, with narrow repo scopes).
 4. Create a `small` (4 GB, `tmux`) Founder machine on `$FOUNDER_HOST` cloned from this repo.
 5. **Sandbox boundary:** Do **not** run Founder write sessions with `agy --sandbox`, because `--sandbox` blocks `.git/index.lock` and breaks commits. Reserve `--sandbox` for read-only `decision-council` and `reality-check` seats.
@@ -48,7 +47,7 @@ repose secrets set PRIVACY_CARD_NUMBER  # Hard-capped Privacy.com card (paused o
 repose secrets set PRIVACY_CARD_EXP
 repose secrets set PRIVACY_CARD_CVV
 
-# Blank Latitude server access (scoped for the Ops worker VM to provision Latitude)
+# Blank Latitude server access (never used directly from the Founder VM)
 repose secrets set LATITUDE_HOST
 repose secrets set LATITUDE_SSH_KEY
 
