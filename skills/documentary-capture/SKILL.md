@@ -1,42 +1,47 @@
 ---
 name: documentary-capture
-description: Crash-safe, secret-scrubbed v2 documentary capture workflow for Repose microVMs: passive CDP 1080p browser capture, universal trigger/agent transcript harvesting, 1080p ops replay rendering, retina visual verification, fleet ingestion, and nightly dailies indexing.
+description: Crash-safe, secret-scrubbed documentary video capture for Repose microVMs: passive CDP 1080p browser MP4 recording, automatic tmux/asciinema real terminal recording rendered to 1080p MP4 via agg + ffmpeg, retina visual verification, fleet ingestion, and nightly dailies indexing.
 ---
 
-# Documentary Capture (v2)
+# Documentary Capture
 
-Capture crisp 1080p footage and honest operational proof across the 30-day run using stock Repose Ubuntu 24.04 tools (`python3`, `PIL`, `numpy`, `ffmpeg`, `ffprobe`, `jq`) without interfering with Playwright clicks, Repose's 10-minute browser idle shutdown, or VM pause/freeze.
+Capture real 1080p browser and terminal video across the 30-day run without interfering with Playwright clicks, Repose's 10-minute browser idle shutdown, or VM pause/freeze.
+
+## Day-0 Setup
+1. Install real terminal capture and rendering tools once (`asciinema` via apt + `agg` static binary in `~/.local/bin`, both persisted across Repose base updates, supporting `x86_64` and `aarch64`):
+   ```bash
+   scripts/capture/install-deps.sh
+   ```
+2. Install persistent user systemd units and automatic `tmux` pane hooks:
+   ```bash
+   scripts/capture/install-systemd.sh
+   systemctl --user enable --now neon-browser-capture.service neon-session-harvest.timer
+   ```
+3. Run `python3 scripts/capture/doctor.py` to confirm all dependencies, hooks, and disk headroom pass.
 
 ## Four Layers
 
-1. **Passive CDP Browser Capture (`scripts/capture/browser-recorder.py`):**
-   - Watches Chromium CDP on `127.0.0.1:9225` passively via `/proc/net/tcp` (never connects to `9224`, so sleeping browsers stay asleep).
-   - Uses browser-level `Target.setAutoAttach` (`flatten: true`) and `Page.startScreencast` piped into crash-safe fragmented 1080p MP4 (`+frag_keyframe+empty_moov+default_base_moof -tune zerolatency -flush_packets 1`), surviving `SIGKILL`, hypervisor freeze, and dynamic `SetDesktopSize` resizes from `repose browser` or `/workspace`.
-   - Filters CSS spinners and live clocks via `128x72` perceptual diff (`>=0.8%` pixel change) and calls `Page.stopScreencast` after 15s idle so zero CDP bytes are sent while dormant.
-   - Auto-rotates segments at 180s / 35 MiB (under `/workspace`'s 50 MiB raw file cap) and enforces a total capture cap (`CAPTURE_MAX_GB=8.0`) plus a `3 GB` free-disk floor so capture never triggers `ENOSPC`.
-   - **Opsec default (`--sensitive-mode pause`):** Immediately pauses capture on sensitive domains (`privacy.com`, `stripe.com`, `dash.cloudflare.com`, `accounts.google.com`, `/checkout`, `/billing`, `/secrets`, `/env`, `/keys`, `/login`) and pages with password or credit-card DOM inputs. Use `--sensitive-mode quarantine` only if you want sensitive clips routed to `~/.repose/neon-quarantine/` (`0700`, hard-blocked from `/workspace` File Viewer under `.repose`) for manual post-blurring via `repose cp`.
+1. **Real 1080p Browser Video (`scripts/capture/browser-recorder.py`):**
+   - Watches Chromium CDP on `127.0.0.1:9225` passively via `/proc/net/tcp` (never touches `9224`, so sleeping browsers stay asleep).
+   - Uses browser-level `Target.setAutoAttach` (`flatten: true`) and `Page.startScreencast` piped into crash-safe fragmented 1080p H.264 MP4 (`captures/browser/*.mp4`), surviving `SIGKILL`, VM freeze, and live `SetDesktopSize` resizes.
+   - Filters CSS spinners and clocks via `128x72` perceptual diff (`>=0.8%` change) and calls `Page.stopScreencast` after 15s idle so zero CDP bytes flow while dormant.
+   - Auto-rotates segments at 180s / 35 MiB (under `/workspace`'s 50 MiB cap) and enforces `CAPTURE_MAX_GB=8.0` plus a `3 GB` free-disk floor.
+   - **Opsec default (`--sensitive-mode pause`):** Pauses on sensitive domains (`privacy.com`, `stripe.com`, `dash.cloudflare.com`, `polar.sh`, `resend.com`, `console.apify.com`, `accounts.google.com`, `/checkout`, `/billing`, `/secrets`, `/env`, `/keys`, `/login`) and password/card DOM inputs. Use `--sensitive-mode quarantine` only if you want sensitive clips stored in `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace`) for manual post-blurring via `repose cp`.
 
-2. **Universal Agent & Trigger Harvesting (`scripts/capture/harvest-sessions.py`):**
-   - Captures every `repose triggers` run (`~/.repose/triggers/*/runs/*`, before the 20-run ring buffer evicts them) and native agent transcripts (`claude`, `codex`, `agy`, `gemini`, `opencode`) with zero `asciinema` or PTY wrapper dependency.
-   - Scrubs all values matching `/run/repose/secrets/*`, Luhn-valid payment cards, API keys, JWTs, and query-string tokens via `scripts/capture/secret_scrub.py` before writing to `captures/sessions/YYYY-MM-DD.jsonl`.
-
-3. **Two-Track Infra & Fleet Footage (No CAPTCHA Fighting):**
-   - **CLI / API / Vendor Infra (`scripts/capture/render-terminal-clip.py`):** Never waste tokens or fight Cloudflare Turnstile / CAPTCHAs on vendor dashboards (`dash.cloudflare.com`, `resend.com`, `privacy.com`). Render crisp `1920x1080` 30fps documentary terminal/HUD clips directly from `captures/sessions/YYYY-MM-DD.jsonl`, `captures/fleet/YYYY-MM-DD.jsonl`, or `content/chronicle.jsonl`:
+2. **Real 1080p Terminal Video (`tmux-cast-recorder.py` + `asciinema` + `render-cast.py`):**
+   - **Automatic trigger & tmux recording (`scripts/capture/install-tmux-hooks.sh`):** Global `tmux` hooks attach `pipe-pane -o` to every new session, window, and split (including all scheduled `repose triggers` runs on a `tmux` Founder VM). `tmux-cast-recorder.py` streams real PTY output (colors, TUI layout, typing, diffs) into standard asciinema v2 `.cast` files under `captures/casts/YYYY-MM-DD/`, scrubbing `/run/repose/secrets/*`, Luhn cards, API tokens, and query tokens both live and on close with zero idle CPU.
+   - **Manual shells (`scripts/capture/session-wrap.sh`):** Wraps interactive commands with `asciinema rec --idle-time-limit 2`, scrubs secrets on exit, and accepts `--render` to produce an `.mp4` immediately.
+   - **Render `.cast` to crisp 1080p MP4 (`scripts/capture/render-cast.py`):** Runs a final secret-scrub pass, rasterizes real terminal frames via `agg` (`github-dark`, 22px font, `--idle-time-limit 2`), and encodes a `1920x1080` 30fps H.264 crash-safe `.mp4` via `ffmpeg`:
      ```bash
-     python3 scripts/capture/render-terminal-clip.py \
-       captures/sessions/$(date -u +%F).jsonl captures/fleet/$(date -u +%F).jsonl \
-       -o captures/rendered/$(date -u +%F)_ops-recap.mp4
+     python3 scripts/capture/render-cast.py --date $(date +%F)
      ```
-   - **Selective Visual Verification Pass (`scripts/capture/visual-verify.py`):** Reserve Chromium verification for CAPTCHA-free self-hosted and public surfaces (Coolify, Kaneo board, live staging/prod build, public DNS/status pages). Run:
-     ```bash
-     python3 scripts/capture/visual-verify.py coolify-healthy --url https://ops.example.com --mark
-     ```
-     This transiently snaps a native `1920x1080` retina PNG (`1536x864 @ 1.25x`), restores the viewport immediately, refuses sensitive forms/CAPTCHAs, and saves to `content/assets/YYYY-MM-DD/`.
-   - **Multi-Machine Fleet Timeline (`scripts/capture/ingest-fleet.py`):** Pulls metadata-only updates from Kaneo (`$KANEO_API_URL`), Coolify (`http://127.0.0.1:9228/coolify/api/v1/deployments`), and worker VMs (status + optional `git log --oneline`, never copying worker source code) into `captures/fleet/YYYY-MM-DD.jsonl`.
 
-4. **Chronicle, Nightly Dailies & Persistent Units:**
-   - Log story beats via `scripts/capture/clip-mark.sh [--source founder|worker|kaneo|coolify|deploy] [--media path] "<category>" "<note>"` (auto-scrubbed before touching `content/chronicle.jsonl`).
-   - Run `python3 scripts/capture/doctor.py` on Day 0 and whenever capture health is in doubt.
-   - Install persistent user systemd units via `scripts/capture/install-systemd.sh` (runs `browser-recorder.py` and a 30-minute harvest timer in `~/.config/systemd/user/`).
-   - At `20:00` retro, run `python3 scripts/capture/dailies-index.py --harvest` to harvest sessions/fleet, verify storage headroom, and compile `content/dailies/YYYY-MM-DD.md`.
-   - Never commit `captures/` to git. Offload finished clips from the laptop with `repose cp <slug>:/home/dev/neon-founder/captures/ .` and reclaim thin-LV space with `sudo fstrim /home/dev`.
+3. **Fleet Ingestion, Visual Verification & Headless Recap:**
+   - **Multi-machine fleet (`scripts/capture/ingest-fleet.py`):** Pulls metadata-only updates from Kaneo, Coolify, and worker VMs (never copying worker source code) into `captures/fleet/YYYY-MM-DD.jsonl`.
+   - **Transcript safety net (`scripts/capture/harvest-sessions.py`):** Archives trigger runs (before the 20-run ring buffer evicts them) and native agent transcripts into `captures/sessions/YYYY-MM-DD.jsonl`. Use `scripts/capture/render-terminal-clip.py` only when rendering non-PTY fleet or headless recaps.
+   - **Selective retina screenshots (`scripts/capture/visual-verify.py`):** Snaps native `1920x1080` retina PNGs (`1536x864 @ 1.25x`) of CAPTCHA-free self-hosted and public surfaces (Coolify, Kaneo, live builds) into `content/assets/YYYY-MM-DD/` while refusing sensitive forms and CAPTCHAs.
+
+4. **Chronicle & Nightly Dailies:**
+   - Log story beats via `scripts/capture/clip-mark.sh [--source founder|worker|kaneo|coolify|deploy] [--media path] "<category>" "<note>"` (all fields auto-scrubbed before writing `content/chronicle.jsonl`).
+   - At `20:00` retro, run `python3 scripts/capture/dailies-index.py --harvest --render-casts` to harvest sessions/fleet, batch-render today's `.cast` recordings to 1080p `.mp4`, verify disk headroom, and compile `content/dailies/YYYY-MM-DD.md`.
+   - Never commit `captures/` to git. Offload finished clips from the laptop with `repose cp <slug>:/home/dev/neon-founder/captures/ .` and reclaim space with `sudo fstrim /home/dev`.

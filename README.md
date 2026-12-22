@@ -46,16 +46,15 @@ repose notify test
 ### 3. Set Day 0 Parameters
 Edit `memory/INDEX.md` (start date, timezone, ops server details) and `memory/budget.md` (30-day USD cap matching the Privacy card hard limit).
 
-### 4. Capture Setup (v2, see `skills/documentary-capture/SKILL.md`)
-Uses stock Repose Ubuntu 24.04 tools (`python3`, `PIL`, `numpy`, `ffmpeg`, `ffprobe`, `jq`). Verify Day 0 health with `python3 scripts/capture/doctor.py` and install persistent user systemd units with `scripts/capture/install-systemd.sh`:
-- `scripts/capture/browser-recorder.py` (`browser-recorder.sh`): passive CDP-first crash-safe 1080p fragmented-MP4 daemon on `127.0.0.1:9225` with spinner filtering, resize survival, disk cap, and sensitive-screen pause/quarantine.
-- `scripts/capture/visual-verify.py`: native `1920x1080` retina (`1536x864 @ 1.25x`) screenshot helper for self-hosted/public UIs with CAPTCHA & sensitive-form guard.
-- `scripts/capture/harvest-sessions.py`: universal agent transcript + Repose trigger run harvester (works across `repose triggers`, `/workspace`, and `tmux` with zero `asciinema` dependency).
-- `scripts/capture/ingest-fleet.py`: metadata-only Kaneo, Coolify, and Worker VM timeline unifier.
-- `scripts/capture/render-terminal-clip.py`: deterministic `1920x1080` studio terminal & ops-HUD replay renderer for CLI/API infra beats.
-- `scripts/capture/secret_scrub.py`: in-memory `/run/repose/secrets/*`, Luhn card, token, and URL query scrubber.
-- `scripts/capture/clip-mark.sh`: appends secret-scrubbed timestamped beats to `content/chronicle.jsonl`.
-- `scripts/capture/dailies-index.py`: harvests sessions/fleet and compiles `content/dailies/YYYY-MM-DD.md` nightly with disk & opsec health.
+### 4. Capture Setup (Real 1080p Video, see `skills/documentary-capture/SKILL.md`)
+Install `asciinema` and `agg` once with `scripts/capture/install-deps.sh`, install persistent user systemd units and automatic `tmux` hooks with `scripts/capture/install-systemd.sh`, and check health with `python3 scripts/capture/doctor.py`:
+- `scripts/capture/browser-recorder.py` (`browser-recorder.sh`): passive CDP-first crash-safe 1080p H.264 browser video daemon on `127.0.0.1:9225` with spinner filtering, resize survival, disk cap, and sensitive-screen pause/quarantine.
+- `scripts/capture/tmux-cast-recorder.py` (`install-tmux-hooks.sh`): attaches `tmux pipe-pane -o` to every session, window, and scheduled trigger run to record real secret-scrubbed asciinema v2 `.cast` files under `captures/casts/`.
+- `scripts/capture/session-wrap.sh`: wraps manual interactive shells or commands with `asciinema rec` and automatic secret scrubbing (`--render` renders 1080p MP4 on exit).
+- `scripts/capture/render-cast.py`: converts scrubbed `.cast` recordings into crisp `1920x1080` 30fps H.264 `.mp4` videos via `agg` and `ffmpeg` (supports `--date YYYY-MM-DD` batch rendering).
+- `scripts/capture/visual-verify.py`: native `1920x1080` retina (`1536x864 @ 1.25x`) screenshot helper for self-hosted/public UIs with CAPTCHA and sensitive-form guard.
+- `scripts/capture/harvest-sessions.py`, `ingest-fleet.py`, `render-terminal-clip.py`: transcript archive, metadata-only Kaneo/Coolify/Worker fleet timeline, and ops recap renderer for non-PTY events.
+- `scripts/capture/secret_scrub.py`, `clip-mark.sh`, `dailies-index.py`: in-memory secret scrubber, scrubbed chronicle logger, and nightly dailies compiler (`--harvest --render-casts`).
 
 Video captures and harvested logs write to `captures/` (gitignored; never committed). Quarantined sensitive clips (if `--sensitive-mode quarantine` is enabled) write to `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace` File Viewer).
 
@@ -73,7 +72,7 @@ repose triggers add qa-ship --every 'daily 16:00 America/New_York' --start --tim
   -p '16:00 QA & Ship. Read AGENTS.md and memory/INDEX.md. Test whatever your workers built in repose browser and decide what ships or goes back.'
 
 repose triggers add retro --every 'daily 20:00 America/New_York' --start --catch-up --timeout 60m \
-  -p '20:00 Evening retro. Read AGENTS.md and memory/INDEX.md. Distill today'\''s lessons, update skills only where evidence warrants it, write a 1-page Producer'\''s Brief in content/YYYY-MM-DD.md, run python3 scripts/capture/dailies-index.py --harvest, commit, and notify the human.'
+  -p '20:00 Evening retro. Read AGENTS.md and memory/INDEX.md. Distill today'\''s lessons, update skills only where evidence warrants it, write a 1-page Producer'\''s Brief in content/YYYY-MM-DD.md, run python3 scripts/capture/dailies-index.py --harvest --render-casts, commit, and notify the human.'
 
 repose triggers add garden --every 'daily 03:00 America/New_York' --start --timeout 45m \
   -p '03:00 Nightly memory gardening. Run the memory-gardener skill and commit.'

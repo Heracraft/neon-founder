@@ -88,6 +88,7 @@ def main() -> int:
     ap.add_argument("date", nargs="?", default=None, help="YYYY-MM-DD (defaults to today in --tz / TZ / local timezone)")
     ap.add_argument("--tz", default="", help="IANA timezone (e.g. America/New_York); defaults to TZ env or system local")
     ap.add_argument("--harvest", action="store_true", help="Run harvest-sessions.py and ingest-fleet.py first")
+    ap.add_argument("--render-casts", action="store_true", help="Batch-render today's .cast recordings to 1080p MP4 via render-cast.py")
     ap.add_argument("--max-gb", type=float, default=float(os.environ.get("CAPTURE_MAX_GB", "8.0")))
     ap.add_argument("--quarantine-dir", default=os.environ.get("QUARANTINE_DIR", "~/.repose/neon-quarantine"))
     ap.add_argument("--secrets-dir", default=os.environ.get("SECRETS_DIR") or str(secret_scrub.DEFAULT_SECRETS_DIR))
@@ -103,6 +104,8 @@ def main() -> int:
     if args.harvest:
         subprocess.run([sys.executable, str(script_dir / "harvest-sessions.py"), "--date", day, *secret_flags], check=False)
         subprocess.run([sys.executable, str(script_dir / "ingest-fleet.py"), "--date", day, *secret_flags], check=False)
+    if args.render_casts:
+        subprocess.run([sys.executable, str(script_dir / "render-cast.py"), "--date", day, *secret_flags], check=False)
 
     scrubber = secret_scrub.SecretScrubber(None if args.no_secrets_dir else Path(args.secrets_dir))
 
@@ -133,10 +136,32 @@ def main() -> int:
 
     browser_dir = root / "captures" / "browser"
     browser_clips = sorted(browser_dir.glob(f"{day}*.mp4")) if browser_dir.exists() else []
+    casts_dir = root / "captures" / "casts" / day
+    cast_files = sorted(casts_dir.glob("*.cast")) if casts_dir.exists() else []
     rendered_dir = root / "captures" / "rendered"
-    rendered_clips = sorted(rendered_dir.glob(f"{day}*.mp4")) if rendered_dir.exists() else []
+    rendered_clips: list[Path] = []
+    if rendered_dir.exists():
+        rendered_clips.extend(sorted(rendered_dir.glob(f"{day}*.mp4")))
+        rendered_day_dir = rendered_dir / day
+        if rendered_day_dir.is_dir():
+            rendered_clips.extend(sorted(rendered_day_dir.glob("*.mp4")))
     assets_dir = root / "content" / "assets" / day
     assets = sorted(assets_dir.glob("*.png")) if assets_dir.exists() else []
+
+    cast_lines: list[str] = []
+    for p in cast_files:
+        sz_kb = p.stat().st_size // 1024
+        meta_p = p.with_suffix(".meta.json")
+        extra = ""
+        if meta_p.exists():
+            try:
+                m = json.loads(meta_p.read_text(encoding="utf-8"))
+                dur = m.get("duration_s", "?")
+                win = m.get("window", "")
+                extra = f" | {dur}s | window `{win}`" if win else f" | {dur}s"
+            except Exception:
+                pass
+        cast_lines.append(f"- `captures/casts/{day}/{p.name}` ({sz_kb} KB{extra})")
 
     # Format browser clip rows using sidecar .meta.json when present
     clip_lines: list[str] = []
@@ -199,11 +224,14 @@ def main() -> int:
         "## Visual Verification Assets (1080p Retina PNG)",
         *([f"- `content/assets/{day}/{p.name}` ({p.stat().st_size // 1024} KB)" for p in assets] or ["- None."]),
         "",
-        "## Browser Clips (1080p Crash-Safe fMP4)",
+        "## Browser Video Clips (1080p Crash-Safe fMP4)",
         *(clip_lines or ["- None."]),
         "",
-        "## Rendered Ops Replay Clips (1080p)",
-        *([f"- `{p.name}` ({p.stat().st_size // 1024} KB)" for p in rendered_clips] or ["- None."]),
+        "## Real Terminal Recordings (asciinema v2 `.cast`)",
+        *(cast_lines or ["- None."]),
+        "",
+        "## Rendered 1080p Terminal & Ops Videos",
+        *([f"- `{p.relative_to(root / 'captures' / 'rendered')}` ({p.stat().st_size // 1024} KB)" for p in rendered_clips] or ["- None."]),
         "",
         "## Agent & Trigger Sessions Harvested",
         (f"- Events: **{len(session_events)}** (" + ", ".join(f"{k}: {v}" for k, v in sorted(by_agent.items())) + ")") if session_events else "- None harvested.",

@@ -26,9 +26,19 @@ def main() -> int:
             ok_all = False
         checks.append({"check": name, "ok": ok, "detail": detail})
 
-    for bin_name in ("python3", "ffmpeg", "ffprobe", "jq"):
+    for bin_name in ("python3", "ffmpeg", "ffprobe", "jq", "tmux"):
         p = shutil.which(bin_name)
         add(f"bin:{bin_name}", bool(p), p or "MISSING")
+
+    asciinema_bin = shutil.which("asciinema")
+    add("bin:asciinema", bool(asciinema_bin), asciinema_bin or "MISSING (run scripts/capture/install-deps.sh)")
+
+    agg_bin = shutil.which("agg") or (str(Path.home() / ".local" / "bin" / "agg") if (Path.home() / ".local" / "bin" / "agg").is_file() else None)
+    add("bin:agg", bool(agg_bin), agg_bin or "MISSING (run scripts/capture/install-deps.sh)")
+
+    tmux_conf = Path.home() / ".tmux.conf"
+    has_hooks = tmux_conf.is_file() and "neon-capture-tmux" in tmux_conf.read_text(encoding="utf-8", errors="ignore")
+    add("tmux:auto_cast_hooks", True, "installed in ~/.tmux.conf" if has_hooks else "not installed (run scripts/capture/install-tmux-hooks.sh)")
 
     for mod in ("PIL", "numpy", "sqlite3"):
         found = importlib.util.find_spec(mod) is not None

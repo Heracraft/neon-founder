@@ -54,6 +54,7 @@ WantedBy=timers.target
 EOF
 
 systemctl --user daemon-reload
+bash "$SCRIPT_DIR/install-tmux-hooks.sh"
 echo "Installed units in $UNIT_DIR:"
 echo "  - neon-browser-capture.service"
 echo "  - neon-session-harvest.service"
