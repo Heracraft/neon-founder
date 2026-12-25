@@ -14,12 +14,12 @@ fi
 
 mkdir -p "$LOCAL_BIN"
 
-if [[ "$FORCE" -eq 1 ]] || ! command -v asciinema >/dev/null 2>&1; then
-  echo "Installing asciinema via apt-get..."
+if [[ "$FORCE" -eq 1 ]] || ! command -v asciinema >/dev/null 2>&1 || [[ ! -f /usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf ]] || [[ ! -f /usr/share/fonts/opentype/inter/Inter-Medium.otf ]]; then
+  echo "Installing asciinema, JetBrains Mono, and Inter fonts via apt-get..."
   sudo apt-get update -qq
-  sudo apt-get install -y -qq asciinema
+  sudo apt-get install -y -qq asciinema fonts-jetbrains-mono fonts-inter
 else
-  echo "asciinema already installed: $(asciinema --version)"
+  echo "asciinema and studio fonts already installed: $(asciinema --version)"
 fi
 
 if [[ "$FORCE" -eq 1 ]] || [[ ! -x "$LOCAL_BIN/agg" ]]; then

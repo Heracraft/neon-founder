@@ -47,6 +47,12 @@ def main() -> int:
     font = Path("/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf")
     add("font:LiberationMono", font.exists(), str(font) if font.exists() else "MISSING")
 
+    jb_font = Path("/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf")
+    add("font:JetBrainsMono", jb_font.exists(), str(jb_font) if jb_font.exists() else "MISSING (run scripts/capture/install-deps.sh)")
+
+    inter_font = Path("/usr/share/fonts/opentype/inter/Inter-Medium.otf")
+    add("font:Inter", inter_font.exists(), str(inter_font) if inter_font.exists() else "MISSING (run scripts/capture/install-deps.sh)")
+
     # Disk space check
     du = shutil.disk_usage(root)
     free_gb = du.free / (1024 ** 3)
