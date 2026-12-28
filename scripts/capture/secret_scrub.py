@@ -45,6 +45,10 @@ CARD_CANDIDATE_RE = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")
 # Sensitive domains & URL path segments that must pause/quarantine video capture
 SENSITIVE_HOST_SUBSTRINGS = (
     "privacy.com",
+    "mercury.com",
+    "wise.com",
+    "revolut.com",
+    "cash.app",
     "stripe.com",
     "checkout.stripe.com",
     "billing.stripe.com",
