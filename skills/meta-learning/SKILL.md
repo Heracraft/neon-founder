@@ -5,7 +5,7 @@ description: Self-evolving critical thinking loop. Use before taking on any unfa
 
 # Meta-Learning
 
-Teach yourself how to run a company from Day 1 to Day 30 without procrastinating in docs.
+Teach yourself how to run a company from Day 1 to Day 14 without procrastinating in docs.
 
 ## The Loop
 1. **Check `skills/` first.** If a skill already exists for this work, follow it as written. Never rewrite a skill *before* acting.

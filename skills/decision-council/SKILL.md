@@ -11,7 +11,7 @@ Run this 5-seat panel for major, hard-to-reverse bets.
 
 - **Every `$1+` spend:** Spend autonomously within the `$200` ephemeral card cap, log immediately in `memory/budget.md`, and send a passive `repose-notify` alert (no human approval needed; tier gates still apply before spending).
 - **Medium bet (`skills/reality-check/SKILL.md`):** `$5-$50` cumulative spend per vendor or campaign, secondary channel, feature pivot, or 3+ day build.
-- **Major bet (`decision-council`, 3-5 times in 30 days):** `>$50` cumulative spend per vendor or campaign, thesis lock, primary GTM channel, major pivot, or first public launch.
+- **Major bet (`decision-council`, per distinct thesis or major bet):** `>$50` cumulative spend per vendor or campaign, thesis lock, primary GTM channel, major pivot, or first public launch. When running parallel bets, keep each bet's council memo and decision log strictly isolated under `bets/<slug>/decisions/`.
 - **No smurfing:** Never split spend across smaller requests to bypass a gate. Skip both gates for reversible `$0` tests under 2 hours.
 
 ## Step A: Research First

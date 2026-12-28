@@ -5,7 +5,7 @@ description: Crash-safe, secret-scrubbed documentary video capture for Repose mi
 
 # Documentary Capture
 
-Capture real 1080p browser and terminal video across the 30-day run without interfering with Playwright clicks, Repose's 10-minute browser idle shutdown, or VM pause/freeze.
+Capture real 1080p browser and terminal video across the 14-day run without interfering with Playwright clicks, Repose's 10-minute browser idle shutdown, or VM pause/freeze.
 
 ## Day-0 Setup
 1. Install real terminal capture and rendering tools once (`asciinema` via apt + `agg` static binary in `~/.local/bin`, both persisted across Repose base updates, supporting `x86_64` and `aarch64`):

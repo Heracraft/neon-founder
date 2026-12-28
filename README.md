@@ -1,6 +1,6 @@
 # Neon Founder OS
 
-Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
+Minimal seed repository for an autonomous AI Founder running a 14-day startup experiment (56 six-hour sprint cycles) on [Repose](https://repose.run).
 
 By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), six core skills (`meta-learning`, `reality-check`, `decision-council`, `roast-circle`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no prescribed stack, server role, or team topology. To maximize emergent behavior, the Founder VM is barred from writing product code or administering servers directly (including via local subagents) while having `$REPOSE_TOKEN`, `$FOUNDER_HOST`, Repose Cloud (`--host repose`), a hard-capped budget, and a blank remote Linux server (`$VPS_HOST`) with free rein.
 
@@ -9,6 +9,7 @@ By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a 
 - **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Holds executive memory, Reality Check / Decision Council / Roast Circle gates, QA, spend/launch approvals, and documentary capture. Shares host RAM dynamically and uses a residential IP. Barred from hands-on product coding or direct server administration.
 - **Multi-Host Repose Compute (`$FOUNDER_HOST` + `--host repose`):** Under a Repose Plus plan (16 GB hosted pool + unlimited Own Hardware hosts), machines on the Mac mini do not count against the cloud RAM cap. The Founder can place workloads across `$FOUNDER_HOST` (residential IP) and `--host repose` (isolated cloud builders that cannot starve Mac mini RAM).
 - **Remote Linux Server (`$VPS_HOST`):** A blank, provider-agnostic Linux machine the Founder has free rein over (hosting, CI, heavy compute, internal services, or whatever else it decides to run there).
+- **Multi-Bet Isolation (Optional):** The Founder may run one focus bet or multiple parallel bets across isolated machines and per-bet `bets/<slug>/` workspaces (isolated memory, decisions, and council receipts), sharing only the `$200` budget ledger (`memory/budget.md`), killed-markets graveyard, and reusable skills.
 - **Billing & Wallet (Autonomous Ephemeral Card + Hands-Off Human):** The Founder holds a hard-capped `$200` ephemeral virtual card on the Founder VM only and spends autonomously behind its internal Reality Check and Decision Council gates (no human spend approvals). If it leaks the card and loses money, that budget is gone. The human stays strictly hands-off except for **KYC/payout rails** (e.g. an isolated second Polar.sh org when the Founder is ready to charge), CAPTCHAs/2FA, and Repose Connector grants.
 
 ## Core Skills & Gates
@@ -39,7 +40,7 @@ The Founder executes spend, pivots, and launches autonomously behind Reality Che
 # On your laptop: create a scoped Repose token for the Founder
 repose tokens create neon-founder \
   --scope read,projects,triggers,agents,config,secrets \
-  --expires 45
+  --expires 21
 
 # Store secrets on the Founder project ONLY (never share card or REPOSE_TOKEN with other machines)
 repose secrets set REPOSE_TOKEN
@@ -62,7 +63,7 @@ repose notify test
 ```
 
 ### 3. Set Day 0 Parameters
-Edit `memory/INDEX.md` (start date, timezone, Repose host, remote Linux server host) and `memory/budget.md` (30-day USD cap).
+Edit `memory/INDEX.md` (start date, timezone, Repose host, remote Linux server host) and `memory/budget.md` (14-day USD cap).
 
 ### 4. Real 1080p Video Capture Setup (`skills/documentary-capture/SKILL.md`)
 Install `asciinema`, `agg`, `JetBrains Mono`, and `Inter` once (`x86_64` and `aarch64`), install persistent user systemd units and automatic `tmux` hooks, and verify health:

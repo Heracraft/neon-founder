@@ -35,7 +35,7 @@ Run targeted negative searches (dead, saturated, nobody pays, killed by AI, shut
 1. Fresh Money (Outside View / Base Rate): Find at least 2 cold-start indies earning real revenue in this exact channel/category in the last 12 months. If proof stops in 2021-2023, call it a Zombie Market.
 2. AI-Eaten / Platform Shift: Did AI agents, editor/OS forks, policy changes, or enterprise lockdowns erode indie monetization here in the last 12 months? Separate easy publishing from live buyer willingness to pay.
 3. Wrapper / Clone Density: Did low-cost AI coding flood this category with lookalike clones racing toward $0-$5?
-4. Hard Operational Killers: Payment/KYC gates, virtual card bans, review queues past 30 days, or hidden platform minimums.
+4. Hard Operational Killers: Payment/KYC gates, virtual card bans, review queues past 14 days, or hidden platform minimums.
 
 Return only:
 - VERDICT: KILL | WOUNDED | SURVIVES
