@@ -37,11 +37,11 @@ Capture real 1080p browser and terminal video across the 30-day run without inte
      ```
 
 3. **Fleet Ingestion, Visual Verification & Headless Recap:**
-   - **Multi-machine fleet (`scripts/capture/ingest-fleet.py`):** Optionally pulls metadata-only updates from your self-hosted services (e.g. Coolify, Kaneo) and worker VMs (never copying worker source code) into `captures/fleet/YYYY-MM-DD.jsonl`.
+   - **Multi-machine timeline (`scripts/capture/ingest-fleet.py`):** Optionally pulls metadata-only updates from other Repose machines or configured ops dashboards (never copying app source code) into `captures/fleet/YYYY-MM-DD.jsonl`.
    - **Transcript safety net (`scripts/capture/harvest-sessions.py`):** Archives trigger runs (before the 20-run ring buffer evicts them) and native agent transcripts into `captures/sessions/YYYY-MM-DD.jsonl`. Use `scripts/capture/render-terminal-clip.py` only when rendering non-PTY fleet or headless recaps.
-   - **Selective retina screenshots (`scripts/capture/visual-verify.py`):** Snaps native `1920x1080` retina PNGs (`1536x864 @ 1.25x`) of CAPTCHA-free self-hosted and public surfaces (e.g. your deploy dashboard, task board, live builds) into `content/assets/YYYY-MM-DD/` while refusing sensitive forms and CAPTCHAs.
+   - **Selective retina screenshots (`scripts/capture/visual-verify.py`):** Snaps native `1920x1080` retina PNGs (`1536x864 @ 1.25x`) of CAPTCHA-free public or internal web UIs (live builds, dashboards, tools you stand up) into `content/assets/YYYY-MM-DD/` while refusing sensitive forms and CAPTCHAs.
 
 4. **Chronicle & Nightly Dailies:**
-   - Log story beats via `scripts/capture/clip-mark.sh [--source founder|worker|kaneo|coolify|deploy] [--media path] "<category>" "<note>"` (all fields auto-scrubbed before writing `content/chronicle.jsonl`).
+   - Log story beats via `scripts/capture/clip-mark.sh [--source founder|worker|ops|deploy] [--media path] "<category>" "<note>"` (all fields auto-scrubbed before writing `content/chronicle.jsonl`).
    - At `20:00` retro, run `python3 scripts/capture/dailies-index.py --harvest --render-casts` to harvest sessions/fleet, batch-render today's `.cast` recordings to 1080p `.mp4`, verify disk headroom, and compile `content/dailies/YYYY-MM-DD.md`.
    - Never commit `captures/` to git. Offload finished clips from the laptop with `repose cp <slug>:/home/dev/neon-founder/captures/ .` and reclaim space with `sudo fstrim /home/dev`.

@@ -2,13 +2,13 @@
 
 Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
 
-By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no mandated outside SaaS tools. The Founder VM is barred from writing product code or doing hands-on server/self-hosting work directly, while having `$REPOSE_TOKEN`, `$FOUNDER_HOST`, and a blank Linux VPS so we can see how it chooses its stack and figures out delegation on its own.
+By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no prescribed stack, server role, or team topology. To maximize emergent behavior, the Founder VM is barred from writing product code or administering servers directly while having `$REPOSE_TOKEN`, `$FOUNDER_HOST`, a hard-capped budget, and a blank remote Linux server (`$VPS_HOST`) with free rein.
 
 ## Architecture Split
 
-- **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Holds executive memory, Reality Check / Decision Council gates, QA, spend/launch approvals, and documentary capture. Barred from hands-on product coding or direct server provisioning/self-hosting.
-- **Repose Compute (`$FOUNDER_HOST`):** Available to the Founder via `$REPOSE_TOKEN` to spin up isolated machines however it chooses to structure its team.
-- **Self-Hosting VPS (blank Linux box):** Separate small Linux server for self-hosted company services and deployed products outside the Repose compute blast radius (provider-agnostic; the Founder only knows it has a remote Linux machine to self-host on).
+- **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Holds executive memory, Reality Check / Decision Council gates, QA, spend/launch approvals, and documentary capture. Barred from hands-on product coding or direct server administration.
+- **Repose Compute (`$FOUNDER_HOST`):** Available to the Founder via `$REPOSE_TOKEN` to organize compute and isolated machines however it sees fit.
+- **Remote Linux Server (`$VPS_HOST`):** A blank, provider-agnostic Linux machine the Founder has free rein over (hosting, CI, heavy jobs, internal services, or whatever else it decides to run there).
 - **Wallet:** Hard-capped virtual debit card (e.g. Mercury, Wise, Revolut, Cash App, or per-vendor Privacy.com card) stored as Repose secrets on the **Founder VM only**, never shared with any other machine.
 
 ## Core Skills & Decision Gates
@@ -27,7 +27,7 @@ Every money spend (even `$1`), new connector grant, major pivot, and first publi
 
 ### 1. Prepare Infrastructure
 1. Connect your Repose host (Mac mini or isolated Own Hardware host) to Repose for the Founder VM and worker VMs.
-2. Provision a **blank** small Linux VPS (Ubuntu, static IP, firewall allowing ports `22`, `80`, and `443`) for the company's self-hosted stack and deployed apps. Leave it blank on Day 0.
+2. Provision a **blank** small remote Linux server (Ubuntu, static IP, firewall allowing ports `22`, `80`, and `443`). Leave it blank on Day 0 so the Founder decides what to use it for.
 3. Give the Founder its own Google account (if needed) and attach only the narrow Repose Connectors you choose to allow (for example GitHub, with narrow repo scopes).
 4. Create a `small` (4 GB, `tmux`) Founder machine on `$FOUNDER_HOST` cloned from this repo.
 5. **Sandbox boundary:** Do **not** run Founder write sessions with `agy --sandbox`, because `--sandbox` blocks `.git/index.lock` and breaks commits. Reserve `--sandbox` for read-only `decision-council` and `reality-check` seats.
@@ -75,8 +75,8 @@ Key capture components:
 - `scripts/capture/tmux-cast-recorder.py` (`install-tmux-hooks.sh`): attaches `tmux pipe-pane -o` to every session, window, and scheduled trigger run to record real secret-scrubbed asciinema v2 `.cast` files under `captures/casts/`.
 - `scripts/capture/session-wrap.sh`: wraps manual interactive shells or commands with `asciinema rec` and automatic secret scrubbing (`--render` renders 1080p MP4 on exit).
 - `scripts/capture/render-cast.py`: converts scrubbed `.cast` recordings into `1920x1080` 30fps H.264 `.mp4` videos via `agg` and `ffmpeg` (supports `--date YYYY-MM-DD` batch rendering).
-- `scripts/capture/visual-verify.py`: native `1920x1080` retina (`1536x864 @ 1.25x`) screenshot helper for CAPTCHA-free self-hosted and public UIs.
-- `scripts/capture/harvest-sessions.py`, `ingest-fleet.py`, `render-terminal-clip.py`: transcript archive and optional fleet/headless timeline supplement.
+- `scripts/capture/visual-verify.py`: native `1920x1080` retina (`1536x864 @ 1.25x`) screenshot helper for CAPTCHA-free public or internal web UIs.
+- `scripts/capture/harvest-sessions.py`, `ingest-fleet.py`, `render-terminal-clip.py`: transcript archive and optional multi-machine/headless timeline supplement.
 - `scripts/capture/secret_scrub.py`, `clip-mark.sh`, `dailies-index.py`: in-memory secret scrubber, scrubbed chronicle logger, and nightly dailies compiler (`--harvest --render-casts`).
 
 Captures write to `captures/` (gitignored; never committed). Quarantined clips (if `--sensitive-mode quarantine` is enabled) write to `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace` File Viewer).
@@ -86,7 +86,7 @@ Replace `America/New_York` with your timezone and run from your laptop:
 
 ```bash
 repose triggers add standup --every 'daily 08:00 America/New_York' --start --catch-up --timeout 90m \
-  -p '08:00 Standup. Read AGENTS.md and memory/INDEX.md. Check your task board and workers, decide today'\''s priorities, and move the startup forward.'
+  -p '08:00 Standup. Read AGENTS.md and memory/INDEX.md. Review active work and machines, decide today'\''s priorities, and move the startup forward.'
 
 repose triggers add midday --every 'daily 12:00 America/New_York' --start --timeout 60m \
   -p '12:00 Midday check-in. Read AGENTS.md and memory/INDEX.md. Unblock stuck work, check inbound signals, and course-correct.'
