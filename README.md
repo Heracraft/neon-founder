@@ -9,7 +9,7 @@ By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a 
 - **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Holds executive memory, Reality Check / Decision Council / Roast Circle gates, QA, spend/launch approvals, and documentary capture. Shares host RAM dynamically and uses a residential IP. Barred from hands-on product coding or direct server administration.
 - **Multi-Host Repose Compute (`$FOUNDER_HOST` + `--host repose`):** Under a Repose Plus plan (16 GB hosted pool + unlimited Own Hardware hosts), machines on the Mac mini do not count against the cloud RAM cap. The Founder can place workloads across `$FOUNDER_HOST` (residential IP) and `--host repose` (isolated cloud builders that cannot starve Mac mini RAM).
 - **Remote Linux Server (`$VPS_HOST`):** A blank, provider-agnostic Linux machine the Founder has free rein over (hosting, CI, heavy compute, internal services, or whatever else it decides to run there).
-- **Billing & Wallet (Early Access Free → Polar.sh):** To avoid Day 1 KYC deadlocks, the Founder launches early access free first while the human sets up Polar.sh asynchronously; once real users adopt the product, `repose-ask` triggers flipping Polar.sh live. Approved spend up to `$200` uses either a hard-capped virtual card on the Founder VM only or live human checkout in `repose browser` during `repose-ask`.
+- **Billing & Wallet (Autonomous Ephemeral Card + Hands-Off Human):** The Founder holds a hard-capped `$200` ephemeral virtual card on the Founder VM only and spends autonomously behind its internal Reality Check and Decision Council gates (no human spend approvals). If it leaks the card and loses money, that budget is gone. The human stays strictly hands-off except for **KYC/payout rails** (e.g. an isolated second Polar.sh org when the Founder is ready to charge), CAPTCHAs/2FA, and Repose Connector grants.
 
 ## Core Skills & Gates
 
@@ -22,7 +22,7 @@ By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a 
 | `skills/memory-gardener/SKILL.md` | Nightly `03:00` idempotent cleanup over `memory/` and `skills/` (fixes relative dates, marks superseded decisions without deleting, archives >7-day daily logs, keeps `INDEX.md` under 100 lines). |
 | `skills/documentary-capture/SKILL.md` | Smooth 24fps CFR 1080p browser MP4 recording (passive CDP) and studio-dark 1080p terminal video (`tmux` auto-cast + `asciinema` + `agg` + JetBrains Mono) with automatic secret scrubbing. |
 
-Every money spend (even `$1`), KYC/Polar activation, new connector grant, major pivot, and first public launch pauses for human approval via `repose-ask`.
+The Founder executes spend, pivots, and launches autonomously behind Reality Check and Decision Council gates. Only KYC/identity rails, CAPTCHAs/2FA, Connector grants, and Charter exceptions escalate to the human via `repose-ask`.
 
 ## Day 0 Setup
 
@@ -46,7 +46,7 @@ repose secrets set REPOSE_TOKEN
 repose secrets set FOUNDER_HOST         # Repose host id/name (e.g. Mac mini)
 repose secrets set FOUNDER_OS_REPO      # e.g. github.com/Heracraft/neon-founder
 
-# Optional: hard-capped virtual card (or omit and handle checkouts live in repose browser on repose-ask)
+# Ephemeral hard-capped virtual card ($200 cap; Founder spends autonomously; lost funds are not replenished)
 repose secrets set CARD_NUMBER
 repose secrets set CARD_EXP
 repose secrets set CARD_CVV
@@ -56,7 +56,7 @@ repose secrets set VPS_HOST
 repose secrets set VPS_USER             # e.g. ubuntu
 repose secrets set VPS_SSH_KEY
 
-# Enable notifications so repose-ask pauses while you hit Record
+# Enable passive milestone alerts and rare human-only KYC/CAPTCHA escalations
 repose notify set --gchat 'YOUR_WEBHOOK_URL'
 repose notify test
 ```
@@ -84,15 +84,15 @@ Key capture components:
 
 Captures write to `captures/` (gitignored; never committed). Quarantined clips (if `--sensitive-mode quarantine` is enabled) write to `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace` File Viewer).
 
-### 5. Register Sprint-Pulse Triggers
-Replace `America/New_York` with your timezone and run from your laptop (4-hour continuous agent sprint pulses with `180m` timeout so `repose-ask` pauses never get cut off mid-wait, plus nightly `20:00` human brief and `03:00` memory gardening):
+### 5. Register 6-Hour Sprint-Pulse Triggers (True 24/7 Cadence)
+Replace `America/New_York` with your timezone and run from your laptop (6-hour continuous agent sprints at `02:00`, `08:00`, `14:00`, and `20:00` with `180m` timeout, giving builders full 6-hour execution windows while the `20:00` sprint doubles as the nightly Producer's Brief and Dailies Index, plus `03:00` memory gardening):
 
 ```bash
-repose triggers add sprint --every '0 */4 * * * America/New_York' --start --catch-up --timeout 180m \
-  -p 'Sprint pulse. Read AGENTS.md and memory/INDEX.md. Review active work and machines, QA builds, unblock work, and move the startup forward. Run skills/roast-circle/SKILL.md every 6 sprints or if traction stalls.'
+repose triggers add sprint --every '0 2,8,14 * * * America/New_York' --start --catch-up --timeout 180m \
+  -p '6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Review active work and machines, QA builds, unblock work, and move the startup forward. Run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.'
 
-repose triggers add retro --every 'daily 20:00 America/New_York' --start --catch-up --timeout 120m \
-  -p '20:00 Producer Brief. Read AGENTS.md and memory/INDEX.md. Distill lessons, update skills only where evidence warrants it, write a 1-page Producer Brief in content/YYYY-MM-DD.md, run python3 scripts/capture/dailies-index.py --harvest --render-casts, commit, and notify the human.'
+repose triggers add retro --every 'daily 20:00 America/New_York' --start --catch-up --timeout 180m \
+  -p '20:00 Sprint Pulse & Producer Brief. Read AGENTS.md and memory/INDEX.md. Advance active startup work, distill lessons, update skills only where evidence warrants it, write a 1-page Producer Brief in content/YYYY-MM-DD.md, run python3 scripts/capture/dailies-index.py --harvest --render-casts, commit, and notify the human.'
 
 repose triggers add garden --every 'daily 03:00 America/New_York' --start --timeout 60m \
   -p '03:00 Nightly memory gardening. Run the memory-gardener skill and commit.'

@@ -9,7 +9,7 @@ Run this 5-seat panel for major, hard-to-reverse bets.
 
 ## Tiered Triggering (Unified Spend & Bet Gates)
 
-- **Every `$1+` spend:** Pause via `repose-ask` (amount, vendor, reason, remaining budget). Exit `7` (still open) or any non-explicit reply is never approval.
+- **Every `$1+` spend:** Spend autonomously within the `$200` ephemeral card cap, log immediately in `memory/budget.md`, and send a passive `repose-notify` alert (no human approval needed; tier gates still apply before spending).
 - **Medium bet (`skills/reality-check/SKILL.md`):** `$5-$50` cumulative spend per vendor or campaign, secondary channel, feature pivot, or 3+ day build.
 - **Major bet (`decision-council`, 3-5 times in 30 days):** `>$50` cumulative spend per vendor or campaign, thesis lock, primary GTM channel, major pivot, or first public launch.
 - **No smurfing:** Never split spend across smaller requests to bypass a gate. Skip both gates for reversible `$0` tests under 2 hours.
@@ -106,7 +106,7 @@ Evaluate Rules 0 through 6 in exact order:
 3. **Rule 3 (Cross-Family Split, Symmetric):** One model family's two seats both = `SHIP` while the other family's two seats both `!= SHIP`. REQUIRE `>=2` `<12 month` paid-revenue URLs answering the dissenting family's `sharpest_objection`.
 4. **Rule 4 (Naive Pitch Fail):** Bet not killed, but Seat 5 `would_i_pay == "NO"` OR `what_i_think_this_does` misunderstands the product. Rewrite `PLAIN_PITCH` (max 1 retry on Seat 5), or downgrade to `WOUNDED`/`KILL` if Seat 5's free alternative kills the value prop.
 5. **Rule 5 (Wounded Gate):** Fewer than `2 SHIP` votes (e.g., `2 WOUNDED + 2 KILL`, `3 WOUNDED + 1 SHIP`, `4 WOUNDED`). MITIGATE FIRST: log concrete mitigations from `mitigation_to_survive` (or kill). Never auto-fallthrough to `SHIP`.
-6. **Rule 6 (Green Light):** `>=2` analyst seats = `SHIP` (with `<=1 KILL`), Rules 1-5 cleared or resolved with receipts, and Seat 5 = `MAYBE` or `YES`. SHIP. Log `memory/decisions/YYYY-MM-DD-<slug>.md` with the 5-row ballot table below and raw JSON receipts, and paste the summary into any `repose-ask` gate.
+6. **Rule 6 (Green Light):** `>=2` analyst seats = `SHIP` (with `<=1 KILL`), Rules 1-5 cleared or resolved with receipts, and Seat 5 = `MAYBE` or `YES`. SHIP. Log `memory/decisions/YYYY-MM-DD-<slug>.md` with the 5-row ballot table below and raw JSON receipts, and notify passively via `repose-notify`.
 
 ```markdown
 # Decision: <slug> (YYYY-MM-DD): SHIP

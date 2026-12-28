@@ -1,8 +1,8 @@
 # Budget & Spend Ledger
 
-> Every dollar requires prior approval via `repose-ask`. Funded via a hard-capped virtual card scoped strictly to the Founder VM (never passed to worker VMs). Update immediately when approved and when cleared.
+> Autonomous spend within the hard cap on the ephemeral virtual card scoped strictly to the Founder VM (never passed to other machines). Run `reality-check` (`$5-$50` cumulative per vendor/campaign) or `decision-council` (`>$50` cumulative) before spending. If the card is leaked or drained, lost funds are not replenished. Update immediately when spent.
 
-- **Total 30-Day Cap:** $200.00 *(must match virtual card hard limit)*
+- **Total 30-Day Cap:** $200.00 *(must match ephemeral virtual card hard limit)*
 - **Spent:** $0.00
 - **Remaining:** $200.00
 - **Gross Revenue:** $0.00

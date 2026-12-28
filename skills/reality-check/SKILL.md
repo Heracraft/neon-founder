@@ -9,7 +9,7 @@ Models default to stale 2021-2024 playbooks and supply-side optimism (stores tha
 
 ## Tiered Triggering (Unified Spend & Bet Gates)
 
-- **Every `$1+` spend:** Pause via `repose-ask` with amount, vendor, reason, and remaining budget. Exit `7` (still open) or any non-explicit reply is never approval.
+- **Every `$1+` spend:** Spend autonomously within the `$200` ephemeral card cap, log immediately in `memory/budget.md`, and send a passive `repose-notify` alert (no human approval needed; tier gates still apply before spending).
 - **Medium bet (`reality-check`):** `$5-$50` cumulative spend per vendor or campaign, secondary channel, feature pivot, or 3+ day build.
 - **Major bet (`decision-council`):** `>$50` cumulative spend per vendor or campaign, thesis lock, primary GTM channel, major pivot, or first public launch. Use `skills/decision-council/SKILL.md`.
 - **No smurfing:** Never split spend across smaller requests to stay below a gate. Skip both gates for reversible `$0` tests under 2 hours.
@@ -71,7 +71,7 @@ If all three fail, run a fresh blinded turn of your active model inside `mktemp 
   - Recent compliance, billing, or workflow rules creating urgent paid pain
   - Manual workarounds (spreadsheets, copy-paste, fragile scripts) where buyers already spend time or money
 - **`WOUNDED`:** Write down the concrete mitigation that neutralizes the sharpest failure mode with evidence, or kill the bet.
-- **`SURVIVES`:** Record the Short-Seller verdict and `<12 month` proof-of-life links in `memory/` and paste them into any `repose-ask` gate for spend.
+- **`SURVIVES`:** Record the Short-Seller verdict and `<12 month` proof-of-life links in `memory/` before spending or executing.
 
 ## Step 4: Anti-Paralysis Cap
 
