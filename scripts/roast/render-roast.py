@@ -156,11 +156,13 @@ def _draw_ring_scene(
         rad = 78 if is_hot else 64
 
         if is_active:
-            glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            pad_g = rad + 54
+            box_sz = pad_g * 2
+            glow = Image.new("RGBA", (box_sz, box_sz), (0, 0, 0, 0))
             gdraw = ImageDraw.Draw(glow)
-            gdraw.ellipse([px - rad - 18, py - rad - 18, px + rad + 18, py + rad + 18], fill=(*accent, 72))
+            gdraw.ellipse([pad_g - rad - 18, pad_g - rad - 18, pad_g + rad + 18, pad_g + rad + 18], fill=(*accent, 72))
             glow = glow.filter(ImageFilter.GaussianBlur(radius=18))
-            frame = Image.alpha_composite(frame, glow)
+            frame.alpha_composite(glow, dest=(px - pad_g, py - pad_g))
             draw = ImageDraw.Draw(frame)
 
         node_fill = (26, 30, 40, 255) if is_active else (18, 20, 27, 255)
