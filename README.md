@@ -2,13 +2,13 @@
 
 Minimal seed repository for an autonomous AI Founder running a 30-day startup experiment on [Repose](https://repose.run).
 
-By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no mandated outside SaaS tools. The Founder VM is barred from writing product code or doing hands-on server/self-hosting work directly, while having `$REPOSE_TOKEN`, `$FOUNDER_HOST`, and a blank EC2 server so we can see how it chooses its stack and figures out delegation on its own.
+By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), five core skills (`meta-learning`, `reality-check`, `decision-council`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no mandated outside SaaS tools. The Founder VM is barred from writing product code or doing hands-on server/self-hosting work directly, while having `$REPOSE_TOKEN`, `$FOUNDER_HOST`, and a blank Linux VPS so we can see how it chooses its stack and figures out delegation on its own.
 
 ## Architecture Split
 
 - **Founder VM (`$FOUNDER_HOST`, e.g. Mac mini):** Holds executive memory, Reality Check / Decision Council gates, QA, spend/launch approvals, and documentary capture. Barred from hands-on product coding or direct server provisioning/self-hosting.
 - **Repose Compute (`$FOUNDER_HOST`):** Available to the Founder via `$REPOSE_TOKEN` to spin up isolated machines however it chooses to structure its team.
-- **EC2 Server (blank ops box):** Separate small AWS EC2 instance for self-hosted company services and deployed products outside the Repose compute blast radius.
+- **Self-Hosting VPS (blank Linux box):** Separate small Linux server for self-hosted company services and deployed products outside the Repose compute blast radius (provider-agnostic; the Founder only knows it has a remote Linux machine to self-host on).
 - **Wallet:** Hard-capped virtual debit card (e.g. Mercury, Wise, Revolut, Cash App, or per-vendor Privacy.com card) stored as Repose secrets on the **Founder VM only**, never shared with any other machine.
 
 ## Core Skills & Decision Gates
@@ -27,7 +27,7 @@ Every money spend (even `$1`), new connector grant, major pivot, and first publi
 
 ### 1. Prepare Infrastructure
 1. Connect your Repose host (Mac mini or isolated Own Hardware host) to Repose for the Founder VM and worker VMs.
-2. Provision a **blank** small **AWS EC2** instance (Ubuntu, Elastic IP, security group allowing ports `22`, `80`, and `443`) for the company's self-hosted stack and deployed apps. Leave it blank on Day 0.
+2. Provision a **blank** small Linux VPS (Ubuntu, static IP, firewall allowing ports `22`, `80`, and `443`) for the company's self-hosted stack and deployed apps. Leave it blank on Day 0.
 3. Give the Founder its own Google account (if needed) and attach only the narrow Repose Connectors you choose to allow (for example GitHub, with narrow repo scopes).
 4. Create a `small` (4 GB, `tmux`) Founder machine on `$FOUNDER_HOST` cloned from this repo.
 5. **Sandbox boundary:** Do **not** run Founder write sessions with `agy --sandbox`, because `--sandbox` blocks `.git/index.lock` and breaks commits. Reserve `--sandbox` for read-only `decision-council` and `reality-check` seats.
@@ -47,10 +47,10 @@ repose secrets set CARD_NUMBER          # Hard-capped virtual card (or issue per
 repose secrets set CARD_EXP
 repose secrets set CARD_CVV
 
-# Blank EC2 server access (never used directly from the Founder VM)
-repose secrets set EC2_HOST
-repose secrets set EC2_USER             # e.g. ubuntu
-repose secrets set EC2_SSH_KEY
+# Blank Linux VPS access (never used directly from the Founder VM)
+repose secrets set VPS_HOST
+repose secrets set VPS_USER             # e.g. ubuntu
+repose secrets set VPS_SSH_KEY
 
 # Enable notifications so repose-ask pauses while you hit Record
 repose notify set --gchat 'YOUR_WEBHOOK_URL'
@@ -58,7 +58,7 @@ repose notify test
 ```
 
 ### 3. Set Day 0 Parameters
-Edit `memory/INDEX.md` (start date, timezone, Repose host, EC2 host) and `memory/budget.md` (30-day USD cap matching the virtual card hard limit).
+Edit `memory/INDEX.md` (start date, timezone, Repose host, VPS host) and `memory/budget.md` (30-day USD cap matching the virtual card hard limit).
 
 ### 4. Real 1080p Video Capture Setup (`skills/documentary-capture/SKILL.md`)
 Install `asciinema` and `agg` once (`x86_64` and `aarch64`), install persistent user systemd units and automatic `tmux` hooks, and verify health:

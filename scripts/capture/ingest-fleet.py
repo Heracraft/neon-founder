@@ -2,8 +2,8 @@
 """Multi-machine ops & worker timeline ingester (metadata-only, zero worker code).
 
 Closes the multi-machine blind spot across:
-  1. Kaneo board (EC2 ops server) via $KANEO_API_URL + $KANEO_API_KEY
-  2. Coolify deployments (EC2 ops server) via Repose connector proxy
+  1. Kaneo board (self-hosting VPS) via $KANEO_API_URL + $KANEO_API_KEY
+  2. Coolify deployments (self-hosting VPS) via Repose connector proxy
      (http://127.0.0.1:9228/coolify/api/v1/deployments) or $COOLIFY_API_URL
   3. Isolated Worker VMs (Mac mini / $FOUNDER_HOST) via read-only `repose` CLI
      metadata (machine status & optional git-log --oneline; never copies code)

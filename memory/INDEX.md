@@ -6,7 +6,7 @@
 - **Window:** YYYY-MM-DD -> YYYY-MM-DD (30 days)
 - **Timezone:** America/New_York
 - **Repose Host:** (set Mac mini / host name before Day 1)
-- **Ops Server (EC2):** (set blank EC2 host/Elastic IP before Day 1)
+- **Self-Hosting VPS:** (set blank VPS host/IP before Day 1)
 - **Self-Hosted Stack:** None yet.
 - **Budget:** $200.00 cap | $0.00 spent | $200.00 remaining (see `memory/budget.md`)
 - **Traction:** 0 signups | 0 paying | $0.00 revenue
