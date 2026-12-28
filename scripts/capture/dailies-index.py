@@ -230,7 +230,7 @@ def main() -> int:
         "## Real Terminal Recordings (asciinema v2 `.cast`)",
         *(cast_lines or ["- None."]),
         "",
-        "## Rendered 1080p Terminal & Ops Videos",
+        "## Rendered 1080p Terminal Videos",
         *([f"- `{p.relative_to(root / 'captures' / 'rendered')}` ({p.stat().st_size // 1024} KB)" for p in rendered_clips] or ["- None."]),
         "",
         "## Agent & Trigger Sessions Harvested",

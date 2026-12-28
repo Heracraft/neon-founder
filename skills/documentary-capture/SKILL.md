@@ -23,10 +23,10 @@ Capture real 1080p browser and terminal video across the 30-day run without inte
 
 1. **Real 1080p Browser Video (`scripts/capture/browser-recorder.py`):**
    - Watches Chromium CDP on `127.0.0.1:9225` passively via `/proc/net/tcp` (never touches `9224`, so sleeping browsers stay asleep).
-   - Uses browser-level `Target.setAutoAttach` (`flatten: true`) and `Page.startScreencast` piped into crash-safe fragmented 1080p H.264 MP4 (`captures/browser/*.mp4`), surviving `SIGKILL`, VM freeze, and live `SetDesktopSize` resizes.
-   - Filters CSS spinners and clocks via `128x72` perceptual diff (`>=0.8%` change) and calls `Page.stopScreencast` after 15s idle so zero CDP bytes flow while dormant.
+   - Uses browser-level `Target.setAutoAttach` (`flatten: true`) and `Page.startScreencast` (`everyNthFrame=1`, `24fps`) piped into crash-safe constant-frame-rate (`24fps` CFR) fragmented 1080p H.264 MP4 (`captures/browser/*.mp4`), surviving `SIGKILL`, VM freeze, and live `SetDesktopSize` resizes.
+   - Uses a localized spinner/clock detector (`<1.5%` repeating bbox) paired with a 2-second motion-burst latch so typing, hovers, and smooth scrolling stay silky smooth while idle CSS spinners still trigger `Page.stopScreencast` after 15s idle (zero dormant CDP bytes).
    - Auto-rotates segments at 180s / 35 MiB (under `/workspace`'s 50 MiB cap) and enforces `CAPTURE_MAX_GB=8.0` plus a `3 GB` free-disk floor.
-   - **Opsec default (`--sensitive-mode pause`):** Pauses on sensitive domains (`privacy.com`, `stripe.com`, `dash.cloudflare.com`, `polar.sh`, `resend.com`, `console.apify.com`, `accounts.google.com`, `/checkout`, `/billing`, `/secrets`, `/env`, `/keys`, `/login`) and password/card DOM inputs. Use `--sensitive-mode quarantine` only if you want sensitive clips stored in `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace`) for manual post-blurring via `repose cp`.
+   - **Opsec default (`--sensitive-mode pause`):** Pauses on sensitive domains (`privacy.com`, `mercury.com`, `wise.com`, `revolut.com`, `cash.app`, `stripe.com`, `dash.cloudflare.com`, `polar.sh`, `resend.com`, `console.apify.com`, `accounts.google.com`, `/checkout`, `/billing`, `/secrets`, `/env`, `/keys`, `/login`) and password/card DOM inputs. Use `--sensitive-mode quarantine` only if you want sensitive clips stored in `~/.repose/neon-quarantine/` (`0700`, blocked from `/workspace`) for manual post-blurring via `repose cp`.
 
 2. **Real 1080p Terminal Video (`tmux-cast-recorder.py` + `asciinema` + `render-cast.py`):**
    - **Automatic trigger & tmux recording (`scripts/capture/install-tmux-hooks.sh`):** Global `tmux` hooks attach `pipe-pane -o` to every new session, window, and split (including all scheduled `repose triggers` runs on a `tmux` Founder VM). `tmux-cast-recorder.py` streams real PTY output (colors, TUI layout, typing, diffs) into standard asciinema v2 `.cast` files under `captures/casts/YYYY-MM-DD/`, scrubbing `/run/repose/secrets/*`, Luhn cards, API tokens, and query tokens both live and on close with zero idle CPU.
@@ -36,9 +36,9 @@ Capture real 1080p browser and terminal video across the 30-day run without inte
      python3 scripts/capture/render-cast.py --date $(date +%F)
      ```
 
-3. **Fleet Ingestion, Visual Verification & Headless Recap:**
-   - **Multi-machine timeline (`scripts/capture/ingest-fleet.py`):** Optionally pulls metadata-only updates from other Repose machines or configured ops dashboards (never copying app source code) into `captures/fleet/YYYY-MM-DD.jsonl`.
-   - **Transcript safety net (`scripts/capture/harvest-sessions.py`):** Archives trigger runs (before the 20-run ring buffer evicts them) and native agent transcripts into `captures/sessions/YYYY-MM-DD.jsonl`. Use `scripts/capture/render-terminal-clip.py` only when rendering non-PTY fleet or headless recaps.
+3. **Edit-Log Harvesting & Visual Verification:**
+   - **Multi-machine timeline (`scripts/capture/ingest-fleet.py`):** Optionally pulls metadata-only updates from other Repose machines or configured ops dashboards (never copying app source code) into `captures/fleet/YYYY-MM-DD.jsonl` for the nightly edit index.
+   - **Transcript archive (`scripts/capture/harvest-sessions.py`):** Archives trigger runs (before the 20-run ring buffer evicts them) and native agent transcripts into `captures/sessions/YYYY-MM-DD.jsonl` as a searchable producer paper-edit index.
    - **Selective retina screenshots (`scripts/capture/visual-verify.py`):** Snaps native `1920x1080` retina PNGs (`1536x864 @ 1.25x`) of CAPTCHA-free public or internal web UIs (live builds, dashboards, tools you stand up) into `content/assets/YYYY-MM-DD/` while refusing sensitive forms and CAPTCHAs.
 
 4. **Chronicle & Nightly Dailies:**

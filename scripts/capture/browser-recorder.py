@@ -81,15 +81,40 @@ def _frame_thumb(jpeg_bytes: bytes) -> np.ndarray | None:
         return None
 
 
-def _perceptual_delta(prev: np.ndarray | None, cur: np.ndarray | None) -> tuple[float, float]:
+def _perceptual_delta(prev: np.ndarray | None, cur: np.ndarray | None) -> tuple[float, float, tuple[int, int, int, int] | None]:
+    """Return (changed_pct, mean_l1, changed_bbox_on_128x72) between two grayscale thumbnails."""
     if cur is None:
-        return 0.0, 0.0
+        return 0.0, 0.0, None
     if prev is None or prev.shape != cur.shape:
-        return 100.0, 255.0
+        return 100.0, 255.0, (0, 0, cur.shape[1], cur.shape[0])
     diff = np.abs(cur - prev)
-    changed_pct = float((diff > 14).mean() * 100.0)
+    mask = diff > 10
+    changed_pct = float(mask.mean() * 100.0)
     mean_l1 = float(diff.mean())
-    return changed_pct, mean_l1
+    if not mask.any():
+        return 0.0, mean_l1, None
+    ys, xs = np.nonzero(mask)
+    bbox = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
+    return changed_pct, mean_l1, bbox
+
+
+def _bbox_area_pct(bbox: tuple[int, int, int, int] | None, w: int = 128, h: int = 72) -> float:
+    if bbox is None:
+        return 0.0
+    bw = max(1, bbox[2] - bbox[0] + 1)
+    bh = max(1, bbox[3] - bbox[1] + 1)
+    return (bw * bh) / float(w * h) * 100.0
+
+
+def _bbox_similar(a: tuple[int, int, int, int] | None, b: tuple[int, int, int, int] | None, tol: int = 4) -> bool:
+    if a is None or b is None:
+        return False
+    return (
+        abs(a[0] - b[0]) <= tol
+        and abs(a[1] - b[1]) <= tol
+        and abs(a[2] - b[2]) <= tol
+        and abs(a[3] - b[3]) <= tol
+    )
 
 
 def _read_stamp_mtimes() -> tuple[float, ...]:
@@ -173,8 +198,9 @@ class SegmentWriter:
         self,
         out_path: Path,
         initial_url: str,
+        fps: int = 24,
         preset: str = "veryfast",
-        crf: int = 23,
+        crf: int = 20,
         threads: int = 2,
         quarantined: bool = False,
         sensitive_reason: str = "",
@@ -193,6 +219,8 @@ class SegmentWriter:
         if quarantined:
             os.chmod(out_path.parent, 0o700)
 
+        out_fps = max(12, min(30, int(fps)))
+        gop = max(24, out_fps * 2)
         cmd = [
             "ffmpeg",
             "-nostdin",
@@ -213,10 +241,12 @@ class SegmentWriter:
             "-i",
             "pipe:0",
             "-vf",
-            "scale=1920:1080:force_original_aspect_ratio=decrease,"
-            "pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=#0b1020",
-            "-vsync",
-            "vfr",
+            "scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,"
+            "pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=#0d0f14",
+            "-r",
+            str(out_fps),
+            "-fps_mode",
+            "cfr",
             "-c:v",
             "libx264",
             "-preset",
@@ -230,13 +260,13 @@ class SegmentWriter:
             "-threads",
             str(threads),
             "-g",
-            "12",
+            str(gop),
             "-keyint_min",
-            "12",
+            str(gop),
             "-sc_threshold",
             "0",
             "-movflags",
-            "+frag_every_frame+empty_moov+default_base_moof",
+            "+frag_keyframe+empty_moov+default_base_moof",
             "-flush_packets",
             "1",
             "-y",
@@ -360,6 +390,9 @@ class BrowserRecorderDaemon:
         self.prev_thumb: np.ndarray | None = None
         self.last_meaningful_ts = 0.0
         self.last_frame_written_ts = 0.0
+        self.burst_until = 0.0
+        self.spinner_bbox: tuple[int, int, int, int] | None = None
+        self.spinner_streak = 0
         self.last_stamp_mtimes = _read_stamp_mtimes()
         self.dormant = True
         self.paused_sensitive = False
@@ -496,6 +529,7 @@ class BrowserRecorderDaemon:
             self.segment = SegmentWriter(
                 out_path=out_path,
                 initial_url=url,
+                fps=int(self.args.max_fps),
                 preset=self.args.preset,
                 crf=self.args.crf,
                 threads=self.args.threads,
@@ -503,7 +537,11 @@ class BrowserRecorderDaemon:
                 sensitive_reason=sens_reason,
             )
             self.prev_thumb = None
-            self.last_meaningful_ts = time.monotonic()
+            self.spinner_bbox = None
+            self.spinner_streak = 0
+            now_t = time.monotonic()
+            self.last_meaningful_ts = now_t
+            self.burst_until = now_t + 2.5
             self.log(f"recording started ({reason}): {out_path.name}")
         else:
             self.segment.record_url(url)
@@ -596,23 +634,49 @@ class BrowserRecorderDaemon:
                 return
             jpeg_bytes = base64.b64decode(raw_b64)
             thumb = _frame_thumb(jpeg_bytes)
-            changed_pct, mean_l1 = _perceptual_delta(self.prev_thumb, thumb)
+            changed_pct, mean_l1, bbox = _perceptual_delta(self.prev_thumb, thumb)
 
-            meaningful = (
+            # Detect localized repetitive CSS spinners / 1-second clocks:
+            # Tight stationary bbox (<=0.8% screen area, tol=2) looping >=20 frames
+            # so horizontal typing in an input box never trips the spinner filter.
+            area_pct = _bbox_area_pct(bbox)
+            is_tiny_repeat = False
+            if bbox is not None and area_pct <= 0.8 and changed_pct < 0.8:
+                if _bbox_similar(self.spinner_bbox, bbox, tol=2):
+                    self.spinner_streak += 1
+                else:
+                    self.spinner_bbox = bbox
+                    self.spinner_streak = 1
+                if self.spinner_streak >= 20:
+                    is_tiny_repeat = True
+            elif changed_pct >= 0.3:
+                self.spinner_bbox = None
+                self.spinner_streak = 0
+
+            raw_change = (
                 self.prev_thumb is None
                 or changed_pct >= self.args.min_diff_pct
                 or mean_l1 >= self.args.min_mean_l1
             )
+            meaningful = raw_change and not is_tiny_repeat
+
             if meaningful:
                 self.prev_thumb = thumb
                 self.last_meaningful_ts = now
+                self.burst_until = now + 2.0
+                if self.segment and self.segment.write_frame(jpeg_bytes):
+                    self.stats["frames_encoded"] += 1
+                    self.last_frame_written_ts = now
+            elif now < self.burst_until and not is_tiny_repeat:
+                # Smooth motion-burst window: keep feeding frames during scrolls/typing
+                self.prev_thumb = thumb
                 if self.segment and self.segment.write_frame(jpeg_bytes):
                     self.stats["frames_encoded"] += 1
                     self.last_frame_written_ts = now
             else:
                 self.stats["spinner_frames_ignored"] += 1
-                # Write at most 1 keepalive frame/sec while counting down idle timer
-                if (now - self.last_frame_written_ts) >= 1.0:
+                # Write a lightweight keepalive frame every 0.5s while counting down idle timer
+                if (now - self.last_frame_written_ts) >= 0.5:
                     if self.segment and self.segment.write_frame(jpeg_bytes):
                         self.stats["frames_encoded"] += 1
                         self.last_frame_written_ts = now
@@ -650,7 +714,8 @@ class BrowserRecorderDaemon:
             while self.running:
                 if deadline is not None and time.monotonic() >= deadline:
                     break
-                self.client.poll(timeout=0.4)
+                poll_t = 0.04 if (not self.dormant and self.segment is not None) else 0.4
+                self.client.poll(timeout=poll_t)
                 now = time.monotonic()
 
                 if not self.dormant and self.segment is not None:
@@ -725,13 +790,13 @@ def main() -> int:
     ap.add_argument("--quarantine-dir", default=os.environ.get("QUARANTINE_DIR", "~/.repose/neon-quarantine"))
     ap.add_argument("--sensitive-mode", choices=("pause", "quarantine"), default=os.environ.get("SENSITIVE_MODE", "pause"))
     ap.add_argument("--idle-stop", type=float, default=float(os.environ.get("IDLE_STOP_SECONDS", "15")))
-    ap.add_argument("--max-fps", type=float, default=float(os.environ.get("MAX_FPS", "12")))
+    ap.add_argument("--max-fps", type=float, default=float(os.environ.get("MAX_FPS", "24")))
     ap.add_argument("--every-nth-frame", type=int, default=int(os.environ.get("EVERY_NTH_FRAME", "1")))
-    ap.add_argument("--jpeg-quality", type=int, default=int(os.environ.get("JPEG_QUALITY", "86")))
-    ap.add_argument("--min-diff-pct", type=float, default=float(os.environ.get("MIN_DIFF_PCT", "0.8")))
-    ap.add_argument("--min-mean-l1", type=float, default=float(os.environ.get("MIN_MEAN_L1", "0.8")))
+    ap.add_argument("--jpeg-quality", type=int, default=int(os.environ.get("JPEG_QUALITY", "90")))
+    ap.add_argument("--min-diff-pct", type=float, default=float(os.environ.get("MIN_DIFF_PCT", "0.25")))
+    ap.add_argument("--min-mean-l1", type=float, default=float(os.environ.get("MIN_MEAN_L1", "0.35")))
     ap.add_argument("--preset", default=os.environ.get("FFMPEG_PRESET", "veryfast"))
-    ap.add_argument("--crf", type=int, default=int(os.environ.get("CRF", "23")))
+    ap.add_argument("--crf", type=int, default=int(os.environ.get("CRF", "20")))
     ap.add_argument("--threads", type=int, default=int(os.environ.get("FFMPEG_THREADS", "2")))
     ap.add_argument("--max-segment-seconds", type=int, default=int(os.environ.get("MAX_SEGMENT_SECONDS", "180")))
     ap.add_argument("--max-segment-mb", type=float, default=float(os.environ.get("MAX_SEGMENT_MB", "35")))
