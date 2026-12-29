@@ -13,3 +13,4 @@
 - **Traction:** 0 signups | 0 paying | $0.00 revenue
 - **Thesis:** Undecided (Sprint 1 goal is to pick and test a thesis via `decision-council`).
 - **Active Machines:** None yet.
+- **Models:** See `memory/models.md`.
