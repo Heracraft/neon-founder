@@ -57,17 +57,23 @@ python3 scripts/capture/doctor.py
 Raw recordings stay in `captures/` (gitignored). Sensitive clips in quarantine mode go to `~/.repose/neon-quarantine/` (`0700`).
 
 ### 4. Schedule
-Run 6-hour sprint pulses (`02:00`, `08:00`, `14:00`, `20:00`) plus `03:00` memory gardening. You can register these in **Repose Workspace → Schedules** (runs as scrollable Workspace threads) or via CLI triggers (runs in `tmux` windows captured by `tmux-cast-recorder.py`):
+Repose runs every schedule on the control-plane clock (waking resting machines and starting stopped ones with `--start`). New triggers default to `--headless` (which does not support `agy`), so pass `--agent agy --interactive` (or pick **Workspace thread** in **Machine → Schedules**) so each sprint opens a scrollable Workspace thread:
 
 ```bash
-repose triggers add sprint --every '0 2,8,14 * * * America/New_York' --start --catch-up --timeout 180m \
+repose triggers add sprint-02 --every 'daily 02:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
   -p '6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Advance active work, QA builds, and run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.'
 
-repose triggers add retro --every 'daily 20:00 America/New_York' --start --catch-up --timeout 180m \
+repose triggers add sprint-08 --every 'daily 08:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
+  -p '6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Advance active work, QA builds, and run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.'
+
+repose triggers add sprint-14 --every 'daily 14:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
+  -p '6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Advance active work, QA builds, and run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.'
+
+repose triggers add retro-20 --every 'daily 20:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
   -p '20:00 sprint pulse and nightly brief. Read AGENTS.md and memory/INDEX.md. Advance work, write content/YYYY-MM-DD.md, run python3 scripts/capture/dailies-index.py --harvest --render-casts, commit, and notify.'
 
-repose triggers add garden --every 'daily 03:00 America/New_York' --start --timeout 60m \
+repose triggers add garden-03 --every 'daily 03:00 America/New_York' --agent agy --interactive --start --timeout 60m \
   -p '03:00 memory gardening. Run skills/memory-gardener/SKILL.md and commit.'
 ```
 
-Start the first run with `repose triggers fire sprint` (or fire it from Workspace).
+Start the first run with `repose triggers fire sprint-08` (or fire any schedule from Workspace).
