@@ -1,6 +1,6 @@
 # Neon Founder OS
 
-Minimal seed repository for an autonomous AI Founder running a 14-day startup experiment (56 six-hour sprint cycles) on [Repose](https://repose.run).
+Minimal seed repository for an autonomous AI Founder running a 14-day revenue experiment (56 six-hour sprint cycles) on [Repose](https://repose.run).
 
 By design, this repo ships **only** the immutable constitution (`AGENTS.md`), a blank memory slate (`memory/`), six core skills (`meta-learning`, `reality-check`, `decision-council`, `roast-circle`, `memory-gardener`, `documentary-capture`), and a real 1080p browser and terminal video capture pipeline (`scripts/capture/`). It ships **no** hardcoded `.mcp.json`, no pre-installed apps, and no prescribed stack, server role, or team topology. To maximize emergent behavior, the Founder VM is barred from writing product code or administering servers directly (including via local subagents) while having `$REPOSE_TOKEN`, `$FOUNDER_HOST`, Repose Cloud (`--host repose`), a hard-capped budget, and a blank remote Linux server (`$VPS_HOST`) with free rein.
 
