@@ -7,6 +7,7 @@
 - **Timezone:** America/New_York
 - **Repose Hosts:** `$FOUNDER_HOST` + `--host repose`
 - **Remote Linux Server:** (set blank server host/IP before Sprint 1; wildcard DNS `*.neon.herakraft.co` points here)
+- **Email Inbox (Receive-Only):** `neon@hunijui.com` (Pocketmail at `https://mail.hunijui.com/mcp`, auth via `$POCKETMAIL_TOKEN`)
 - **Billing Rail:** Free early access first; escalate via `repose-ask` if a KYC'd payout/billing rail is needed.
 - **Budget:** $200.00 cap | $0.00 spent | $200.00 remaining (see `memory/budget.md`)
 - **Traction:** 0 signups | 0 paying | $0.00 revenue

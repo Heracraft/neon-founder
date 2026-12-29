@@ -2,7 +2,7 @@
 
 Seed repository for a 14-day autonomous agent experiment on [Repose](https://repose.run).
 
-One agent runs on a `$200` ephemeral card, a Repose account (your Mac mini plus Repose Cloud), a blank Linux server pointed at `*.neon.herakraft.co`, and six skills. The agent cannot write product code or SSH into the remote server from this VM. Everything else is up to it.
+One agent runs on a fresh Repose account (your Mac mini plus Repose Cloud), a `$200` ephemeral card, a receive-only email inbox (`neon@hunijui.com` via [Pocketmail](https://github.com/Heracraft/pocketmail/)), a blank Linux server pointed at `*.neon.herakraft.co`, and six skills. No third-party connectors are pre-wired. The agent cannot write product code or SSH into the remote server from this VM. Everything else is up to it.
 
 ## Layout
 
@@ -15,12 +15,12 @@ One agent runs on a `$200` ephemeral card, a Repose account (your Mac mini plus 
 ## Setup
 
 ### 1. Machines and DNS
-1. Connect your Mac mini to Repose (`$FOUNDER_HOST`) on a Plus account so both `$FOUNDER_HOST` and `--host repose` are available.
+1. Connect your Mac mini to a fresh Repose Plus account (`$FOUNDER_HOST`) so both `$FOUNDER_HOST` and `--host repose` are available. Leave third-party Connectors unconfigured so the agent manages its own accounts.
 2. Provision a blank Ubuntu server with a static IP and ports `22`, `80`, and `443` open.
 3. Point a wildcard DNS A record `*.neon.herakraft.co` at that server's IP.
 4. Create the Founder machine from this repo on `$FOUNDER_HOST` and install the `repose` CLI on it.
 5. Do not run Founder write sessions with `agy --sandbox` (it blocks `.git/index.lock` and breaks commits). Keep `--sandbox` for read-only council and roast seats.
-6. Attach any narrow Repose Connectors you want (such as GitHub scoped to specific repos).
+6. Register Pocketmail (`https://mail.hunijui.com/mcp`) as an MCP server using `${POCKETMAIL_TOKEN}` so the agent can receive signup verification mail and inbound messages at `neon@hunijui.com`.
 
 ### 2. Secrets and Alerts
 ```bash
@@ -31,7 +31,8 @@ repose tokens create neon-founder \
 # Set on the Founder machine (never share card or REPOSE_TOKEN with other machines)
 repose secrets set REPOSE_TOKEN
 repose secrets set FOUNDER_HOST
-repose secrets set FOUNDER_OS_REPO
+repose secrets set FOUNDER_REPO
+repose secrets set POCKETMAIL_TOKEN     # Receive-only token for neon@hunijui.com (mail.hunijui.com)
 repose secrets set CARD_NUMBER
 repose secrets set CARD_EXP
 repose secrets set CARD_CVV
