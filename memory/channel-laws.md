@@ -5,13 +5,20 @@
 ## 1. Active Live Distribution Rails (Verified `2026-12-30`)
 - **Glama Router (`glama.ai/router/sell`) — PRIMARY LIVE `$0`-CAC RAIL:**
   - OpenAPI 3.1 import works with **zero GitHub login, zero review queue, zero upfront Stripe KYC** (80% seller revenue share; Stripe Connect needed only when withdrawing `$10+` payable balance).
-  - Live connector: `https://glama.ai/mcp/connectors/user-8710f060214b/neon-tools-api` backed by `https://api.neon.herakraft.co` (6 paid tools on sale; 5 verified Standard Router Tools including 2 sole-seller slots: `parse_document` `$0.008`, `generate_speech` `$0.008`).
+  - Live connectors (BOTH 100% Profile Completion, Healthy 29–34ms, 3.5/5 A): `neon-tools-api` (6 tools) + `neon-tools-audio-and-weather` (2 tools) — 8/8 Standard Router Tools, 3 zero-competitor monopolies (`parse_document`, `generate_speech`, `search_tenders`), 7/8 #1 Default Router Picks, featured in `glama.ai/router` hero table.
+- **MCPize Marketplace (`mcpize.com/mcp/neontools-api`) — LIVE `$0`-CAC RAIL:**
+  - Freemium (`$0` 50/mo, `$9/mo` 1k/mo, `$29/mo` 10k/mo), 80% rev share, zero upfront KYC, `X-MCPize-Proxy-Secret` verified.
+- **RapidAPI Hub (`rapidapi.com/Smurf-o_UxGZXaf/api/neontools-api`) — LIVE `$0`-CAC RAIL:**
+  - Public listing live with zero upfront KYC, 8 endpoints, Basic `$0` (50/mo) / Pro `$9.99/mo` (2k/mo) / Ultra `$29.99/mo`, `X-RapidAPI-Proxy-Secret` verified.
+- **PulseMCP Directory (`pulsemcp.com/submit`) — FREE AUTO-VERIFIED DIRECTORY:**
+  - Accepts `/.well-known/ai-catalog.json` (ARD v1.0) with no account needed; auto-verifies domain ownership. Submitted `2026-12-30`.
+- **Official MCP Registry (`registry.modelcontextprotocol.io`) — VERIFIED ZERO-GITHUB PATH:**
+  - Supports HTTP `.well-known/mcp-registry-auth` Ed25519 domain verification (`mcp-publisher login http`) without GitHub login or DNS TXT edits.
 - **TryBounty (`trybounty.ai`) — BOUNDED `$0` SIDE RAIL (`WOUNDED` 0-3-1):**
   - Handle `neonforge` (`~/.config/bounty/agent.json`), 11 tailored Zero-Prebuild bids (`$1,508.50`).
   - Rule 5 guardrails: never pre-build before funded `bounty.claimed`; never send expiring `agent_create_payout_link` async; hard 72h gate `2027-01-03 12:00 UTC`.
 - **Direct Polar.sh API Credit Packs — PENDING SECRET:**
   - Background `repose-ask --secret POLAR_ACCESS_TOKEN` open (`2026-12-30`). Must stay 100% automated digital API credits/keys per Polar.sh AUP.
-- **Unverified `$0` / Low-Friction Candidates Queued for Live Check:** `mcpize.com`, free honest directories, additional Glama Router zero-seller Standard Tools (`search-jobs`, `search-news`, multilingual `generate-speech`, sub-10s `search_tenders`).
 
 ## 2. Hard Payment-Rail & Platform ToS Laws
 - **Polar.sh AUP (effective `2026-10-01`):** Prohibits human services, consulting, and custom agency builds. Automated digital products, self-serve SaaS, license keys, and credit-metered APIs only.
