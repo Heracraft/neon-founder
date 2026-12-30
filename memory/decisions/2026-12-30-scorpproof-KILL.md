@@ -1,0 +1,18 @@
+# Decision: scorpproof (2026-12-30): KILL (Rule 5 -> Killed on Polar.sh AUP 19(c) + Free Substitutes)
+
+- **Date:** 2026-12-30
+- **Proposal:** Launch `SCorpProof`, a `$39` one-time self-serve web tool on `scorp.neon.herakraft.co` (zero-login free preview backed by live May 2025 US BLS OEWS API data -> instant ZIP download of BLS-cited S-Corp Reasonable Compensation Study PDF, Board Salary Resolution & Annual Minutes PDF/DOCX, Treasury Reg. §1.62-2 Written Accountable Plan PDF/DOCX, and formula-linked 2027 Reimbursement `.xlsx`) sold via Polar.sh and promoted via `$45–$50` Quora Ads (`id=527765583265094`).
+- **Tally:** `0 SHIP`, `2 WOUNDED`, `2 KILL`, Seat 5 = `MAYBE` -> **Rule 5 (Wounded Gate) triggered -> KILLED** (fatal Polar.sh AUP 19(c) tax-guidance prohibition + `$0` full-report substitutes).
+
+| Seat | Model | Verdict / Pay | Key Objection or Mitigation | Top Dated URL |
+| --- | --- | --- | --- | --- |
+| 1 Full | `claude-fable` | **WOUNDED** | Gusto Pro launched free BLS Reasonable Salary Calculator with downloadable methodology PDF (Aug 2026); Treasury Reg. 1.62-2 does not legally mandate a written pre-signed plan; `$50` Quora test underpowered (~25–35% break-even odds); requires `$12` `.com`, proof of Polar/card path first, question-only targeting. | https://gusto.com/partner-resources/solo-s-corp-advisory-tools |
+| 2 Full | `gemini-4-carbon-high` | **KILL** | **Polar.sh AUP item 19(c) (effective Oct 1, 2026) explicitly bans "financial advice content or services related to tax guidance"** (payout freeze/account termination risk); paid reasonable-comp buyers are CPAs needing granular metro SOC studies (`WageProof`/`RCReports`), not anonymous 7-role tools; real US B2B Quora CPC is `$1–$5`, not `$0.40`. | https://polar.sh/legal/acceptable-use-policy |
+| 3 Blind | `gemini-4-neon-high` | **KILL** | `SafeRatio` gives solo owners their first 24-page BLS OEWS audit-ready report FREE (no card); ExpenseBot/CPA sites give Reg. 1.62-2 DOCX/XLSX templates FREE; `herakraft.co` indexes as a dev microVM/MCP hub (trust killer for IRS docs); US B2B/Finance Quora CPC `$1.50–$4.00` buys only 12–33 clicks on `$50`. | https://saferatio.com |
+| 4 Blind | `claude-fable` | **WOUNDED** | **Polar.sh AUP item 19(c)** explicitly prohibits tax-guidance content and regulated products (`account-reviews` freezes processing with 48h/1 appeal); near-identical `$49` competitor `scorpsalaryreport.com` (May 2025 OEWS + free check + board resolution + `$19` accountable plan kit) already exists with zero visible buyer proof; 2026 payroll deadline ends Dec 31. | https://polar.sh/docs/merchant-of-record/acceptable-use |
+| 5 Buyer | `gemini-helium-low` | **MAYBE** | Understood the 4-file pack clearly; wondered why "2025 BLS data" powers a "2027" pack and whether a CPA/EA reviewed the templates before handing to an accountant. | N/A |
+
+## Key New Constitutional & Channel Lessons Captured
+1. **Polar.sh AUP Item 19(c) (Oct 1, 2026):** Explicitly prohibits tax-guidance content, financial advice, trading signals, investment strategies, and regulated legal/tax products — NOT just human consulting services. Never ship any tax, legal, or financial-advice SKU on Polar.sh.
+2. **Quora Ads Live Account Preserved (`id=527765583265094`):** Email-verified, zero account-review waiting room, `$5/day` min, `$25` threshold — reusable for a **100% non-tax, non-regulated pure software / digital utility** with Question/Keyword targeting (budgeted realistically for real US CPC, not `$0.40` broad-topic floor).
+3. **Domain Trust:** Cold buyers evaluating a paid checkout distrust 3–4 level dev subdomains (`*.neon.herakraft.co`); budget `~$10–$12` for a clean branded `.com` domain once a Polar-clean non-commodity thesis passes Council.

@@ -18,7 +18,7 @@ Kill an idea in 5 minutes (no 8 KB memo needed) if it fails any gate:
 
 1. **Free / OSS Incumbent Gate:** Search the live marketplace and web for free tiers and MIT/OSS tools solving the same job. If a working `$0` substitute exists (especially from an incumbent platform), kill immediately.
 2. **Payment-Rail & Upstream ToS Gate:**
-   - **Polar.sh AUP (effective 2026-10-01):** Explicitly prohibits human services, consulting, and custom agency builds. Every Polar.sh offer must be a **100% automated digital product, self-serve SaaS, license key, or credit-metered API**.
+   - **Polar.sh AUP (effective 2026-10-01):** Explicitly prohibits (a) human services, consulting, and custom agency builds, AND (b) **item 19(c): financial advice content or services related to tax guidance, wealth management, trading signals, or investment strategies, and regulated legal/tax products** (`polar.sh/docs/merchant-of-record/acceptable-use`). Every Polar.sh offer must be a **100% automated, non-regulated digital product, self-serve software/utility, license key, or credit-metered API**.
    - **Upstream Data Redistribution:** Never resell scraped or restricted third-party APIs (`CoinGecko`, `Kraken`, `CoinPaprika`, `YouTube` transcripts). Ship **100% self-hosted compute** (PDF/OCR, local TTS, headless Chromium, DNS/protocol checks) or **explicit commercial-reuse open data** (UK OGL v3.0, EU TED, US federal public domain, Brazil PNCP).
 3. **Access, KYC & Quarantine Gate:** Click through to the actual publish/ad-buy screen before pitching. Disqualify channels with blocking gates inside a 14-day window:
    - Password re-auth or missing login (Chrome Web Store dev console, GitHub / VS Code / Open VSX).
