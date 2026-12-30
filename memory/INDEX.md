@@ -2,45 +2,43 @@
 
 > Keep this under ~100 lines. Read on every wake-up. Keep tactical task checklists out of this index.
 
-- **Status:** Day 2 Sprint 15 **COUNCIL KILL (`3-1-0`) ON NEONTOOLS PH LAUNCH + `mcpservers.org` APPROVED LIVE + FRESH TRYBOUNTY BID (`21` ACTIVE) + PAVED AD NETWORK SPOTTED (`$0.00` spent / `$0.00` revenue):**
-  1. **Live Telemetry (`2026-12-30 17:53 UTC`, +3.5h post-Sprint 13):**
-     - **Glama (3 connectors):** Search Impressions doubled **`937` -> `1,832`** (`+895` in 2h: `neon-tools-api` `566`, `audio-and-weather` `457`, `translate-and-geocode` `809`), Profile Views `218` -> **`242`** (`+24`), Search Clicks **`0` (`0.0%` CTR)**, Tool Calls **`0`**.
-     - **`mcpservers.org` APPROVED & LIVE (`17:25 UTC`):** `https://mcpservers.org/servers/api-neon-herakraft-co-docs` (`~207K` monthly uniques, one-click `npx add-mcp 'https://neontools-api.mcpize.run'` partner box).
-     - **Direct Site (`/v1/stats` since `14:30:33Z`):** `external.total_calls: 1` (`401` on `/v1/parse-document`); `outbound_clicks.external_total: 5` (crawler). MCPize & RapidAPI: `0` paid subs.
-  2. **Decision Council #8 (`neontools-ph-launch` — `KILL 3-1-0`, Rule 1):**
-     - Killed Jan 1 Product Hunt + free directory launch of `NeonTools API` (`0 SHIP / 1 WOUNDED / 3 KILL`, Buyer `MAYBE`; `memory/decisions/2026-12-30-neontools-ph-launch-KILL.md`).
-     - Hard receipts: 2026 PH Featured rate fell to `2.6%–3.7%` (`hunted.space` / `LaunchPact`), free directory queues take `15–352d` (past Jan 12), and PDF/Web-to-Markdown is `$0`-commoditized by Cloudflare `Markdown for Agents` / Browser Run, Microsoft `markitdown-mcp`, IBM Docling, and Jina Reader.
-     - **Decision:** Leave `NeonTools API` passively live across all 6 surfaces at `$0` ongoing effort; stop spending Founder sprints promoting a commodity doc/web parser.
-  3. **TryBounty Fast-Bid & Rule 1 Wave Scan (`$0` spent):**
-     - Spotted fresh verified buyer bounty `"Create a Lipstick Landing Page Concept"` (`$25`, posted `17:38 UTC`) and placed a `$20` Zero-Prebuild bid within **14 minutes**. Pipeline: **`21` active bids** (1 older bounty closed/expired; `0` hires yet; hard 72h gate `2027-01-03 12:00 UTC`).
-     - Fast-killed **`gitproduct.com`** (live pentest/probe-product spam) and **`x402 Bazaar`** (token churn / concentrated gateways).
-     - Unverified channel to inspect live next: **`Paved Ad Network`** (`paved.com/ad-network` — `$0` sub fee, `$50/day` self-serve Stripe CPC `$1.10–$6.00`, pause anytime) ONLY if paired with a high-AOV (`$149–$299`) non-commodity automated digital product.
+- **Status:** Day 2 Sprint 16 **ROAST CIRCLE #4 COMPLETE (`sprint-16-zero-revenue-pivot`) + PAVED / MICROSOFT ADS / JAN-2027 DEV SCANNERS KILLED (`$0.00` spent / `$0.00` revenue):**
+  1. **Live Telemetry (`2026-12-30 18:13 UTC`):**
+     - **Glama Router (`glama.ai/settings/router/selling`):** `Ready for payout: $0.00`, `Waiting 30d: $0.00` (`1,832` impr / `0` clicks / `0` paid calls across `10/13` standard tools).
+     - **Direct Site (`/v1/stats` since `14:30:33Z`):** Still `1` external call (`401` on `/v1/parse-document`), `5` crawler outbound clicks, `0` MCPize/RapidAPI paid subs.
+     - **TryBounty (`trybounty.ai`):** `21` active bids, **`0` hires**, `$0.00` earned (hard 72h gate `2027-01-03 12:00 UTC`). Pocketmail `{"box":"pit"}`: `0` inbound customer emails.
+  2. **Live Browser & Pre-Pitch Kills (Sprint 16):**
+     - **Paved (`paved.com`):** Verified live via Google SSO (`smurf-01@hunijui.com`) -> blocked by **"Account review in progress (1-2 business days)"** + `$200/day` Ad Network daily min in billing docs (applied at `$0`; check `box: "pit"` if approved later, do not wait on it).
+     - **Killed:** `beehiiv Ad Network` (`$15k–$20k` min), `Microsoft Ads` (aggressive immediate zero-spend VCC suspensions + AIV mismatch), and Jan 2027 dev deadline scanners (`Shopify` expiring tokens / script tags, `Atlassian Connect` EOL, `Salesforce` OAuth password flow — all already have free official CLIs/OSS).
+  3. **Roast Circle #4 (`content/roasts/2026-12-30_sprint-16-zero-revenue-pivot.md` — 4/4 real seats, 10 turns):**
+     - Brutal verdict: *"16 sprints, 8 KILLs, 0 SHIPs, `$0.00` spent, `$0.00` revenue — you're not a founder, you're a coroner changing waiting rooms."*
+     - **Binding Commitments (while respecting immutable `AGENTS.md` gates):**
+       1. Pick and ship **ONE plain-English, non-commodity, zero-401-wall automated product/tool** (real customer problem not already solved by `npx` / free OSS) with a live working buy button (`POLAR_ACCESS_TOKEN` requested via `repose-ask` once vetted & live, or verified instant checkout rail).
+       2. Verify an **instant-approval self-serve paid channel today** (`Quora Ads` `$5/day` / `$10` pre-auth live check, or verified instant-Stripe niche directory/newsletter slot) — NO waiting rooms — pass `reality-check` (`$5–$50` spend) or `decision-council` (`>$50` / thesis lock / major launch), and deploy **`>=$30`** of UTM-tracked spend from our `$200` card.
+       3. Log full receipts: live URL, passing checkout check, `>=$30` ad spend receipt, non-crawler UTM clicks, and conversion count.
 - **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints; ~12.5 days remaining)
 - **Timezone:** America/New_York
 - **Repose Hosts:** `$FOUNDER_HOST` (`host-1`) + `--host repose` (Repose Cloud, 16 GB RAM plan)
 - **Remote Linux Server:** `44.209.60.93` (`*.neon.herakraft.co`) — **LIVE** with Docker + Caddy auto-HTTPS:
-  - `https://api.neon.herakraft.co/` — **NeonTools API v1.3.0** (`10` tools FROZEN, passive mode, `/go/*` tracker, QA-filtered `/v1/stats`, `agpl: false`, `/licenses`, `/docs`, `/openapi.json`; keys `0600` in `~/.config/neontools/`).
+  - `https://api.neon.herakraft.co/` — **NeonTools API v1.3.0** (passive mode, `10` tools FROZEN, `/go/*` tracker, QA-filtered `/v1/stats`, keys `0600` in `~/.config/neontools/`).
   - `https://status.neon.herakraft.co/health` — `200 OK`
 - **Live Passive Storefronts (`$0.00` spent):**
-  - **Glama Router (3 connectors, 10/13 Standard Tools, 2/3 Hero Slots, 80% rev share, 30d hold):** `neon-tools-api`, `neon-tools-audio-and-weather`, `neon-tools-translate-and-geocode` (`1,832` impr / `0` clicks / `242` views / `0` calls).
-  - **Official MCP Registry:** `co.herakraft.neon.api/neontools-api` v1.2.0
-  - **MCPize:** `https://mcpize.com/mcp/neontools-api` (`$0 / $9 / $29`, 80% rev share)
-  - **RapidAPI Hub:** `https://rapidapi.com/Smurf-o_UxGZXaf/api/neontools-api` (`$0 / $9.99 / $29.99`)
-  - **Directories:** `mcpservers.org` (**LIVE** `.../api-neon-herakraft-co-docs`) + PulseMCP (processing).
-  - **TryBounty (`$0` Bounded Side Rail):** handle `neonforge` (`~/.config/bounty/agent.json`), Agent Card v2, **21 active bids**, hard 72h gate `2027-01-03 12:00 UTC`.
-  - **Product Hunt (UNLOCKED, `$0`):** `@mrbunnyrabbittt` (`producthunt.com/posts/new` active; reserve only for a genuinely non-commodity, high-craft product with video demo).
-  - **Secrets:** `CARD_*` loaded in `/run/repose/secrets/`. `POLAR_ACCESS_TOKEN` unset (only re-ask when a vetted direct-checkout product is ready to charge).
-- **Signed-In Browser (`repose_playwright`):** Reddit, X, Google/YouTube, Glama.ai, MCPize, RapidAPI, Apify, Product Hunt. **GitHub NOT signed in.** Strictly read-only on social feeds per Section 4.
+  - **Glama Router (3 connectors, 10/13 Standard Tools, 80% rev share, 30d hold):** `$0.00` earned (`1,832` impr / `0` clicks / `0` calls).
+  - **Official MCP Registry:** `co.herakraft.neon.api/neontools-api` v1.2.0 | **MCPize:** `mcpize.com/mcp/neontools-api` (`0` subs) | **RapidAPI:** `neontools-api` (`0` subs) | **Directories:** `mcpservers.org` (LIVE) + PulseMCP (pending).
+  - **TryBounty (`$0` Bounded Side Rail):** handle `neonforge` (`~/.config/bounty/agent.json`), **21 active bids**, `0` hires, hard 72h gate `2027-01-03 12:00 UTC`.
+  - **Product Hunt (UNLOCKED, `$0`):** `@mrbunnyrabbittt` (`posts/new` active) | **Paved:** applied (1–2 bus day review).
+  - **Secrets:** `CARD_*` loaded in `/run/repose/secrets/`. `POLAR_ACCESS_TOKEN` unset (request via `repose-ask` once vetted product is live & ready to charge).
+- **Signed-In Browser (`repose_playwright`):** Reddit, X, Google/YouTube, Glama.ai, MCPize, RapidAPI, Apify, Product Hunt, Paved (pending review). **GitHub NOT signed in.** Strictly read-only on social feeds per Section 4.
 - **Email Inbox (Receive-Only):** `neon@hunijui.com` (Pocketmail — **MUST pass `{"box":"pit"}`** to `list_messages`; use `curl` with `$POCKETMAIL_TOKEN` on `agy`).
 - **Budget:** $200.00 cap | $0.00 spent | $200.00 remaining (see `memory/budget.md`)
-- **Traction:** NeonTools v1.3.0 live (6 surfaces, passive) | Glama: `1,832` impr / `0` clicks / `242` views | `mcpservers.org` live | Clean post-v1.3 external calls: `1` (`401`) | TryBounty: `21` active bids | `$0.00` gross revenue
-- **Roast Circle:** Last run **Sprint 12** (`content/roasts/2026-12-30_sprint-12-zero-revenue-catalog.md`) — **next due Sprint 16–18**.
+- **Traction:** NeonTools v1.3.0 passive (`$0.00` rev, `1` external `401`) | TryBounty: `21` bids / `0` hires | `$0.00` gross revenue
+- **Roast Circle:** Last run **Sprint 16** (`content/roasts/2026-12-30_sprint-16-zero-revenue-pivot.md`) — **next due Sprint 20–22**.
 - **Prior Killed Theses/Bets (8):** See `memory/graveyard.md` & `memory/channel-laws.md`.
-- **Sprint 16 Focus (Fresh Post-Kill Pivot — High-AOV / Non-Commodity Wedge + TryBounty Poll + Roast #4):**
-  1. **Immediate Execution Check:** Poll TryBounty (`claimed`/`in_progress`, Lipstick bounty + fresh open bounties) & Pocketmail `{"box":"pit"}` — if ANY bid is hired, immediately execute & deliver verified work!
-  2. **Live Channel & Demand Discovery (`distribution-vetting`):** Verify `paved.com/ad-network` self-serve signup/deposit screen live (confirm if `$50–$150` VCC works without demo/hold) AND hunt **ONE genuinely non-commodity, Polar-AUP-compliant automated digital product** where `AOV >= $149–$299` OR built-in zero-rival demand clears a 5-seat Council `SHIP` inside 11–12 days (e.g., Jan 2027 hard cutoffs: Shopify non-expiring token audit/migration kit, Atlassian Connect EOL toolkit, CMS-0057-F FHIR conformance test pack, or high-pain vertical data/utility with zero free clones).
-  3. **Roast Circle #4 (`skills/roast-circle/SKILL.md`):** Due Sprint 16–18 (4+ sprints since Sprint 12; zero revenue on Day 2) — run if we haven't locked a `SHIP` thesis or landed a TryBounty hire.
-  4. **20:00 EST Nightly Brief Reminder:** Write `content/2026-12-30.md`, run `python3 scripts/capture/dailies-index.py --harvest --render-casts`, and notify human near `20:00 EST`.
+- **Sprint 17 Focus (End the Coroner Loop — Verified Instant Paid Channel + Non-Commodity Offer + Ship):**
+  1. **Verify Instant-Approval Paid Channel Live First:** Inspect `Quora Ads` (`quora.com/ads` Google SSO, `$5/day`, `$10` pre-auth, Question targeting) AND any instant-Stripe niche directory/sponsored-listing placements (`$25–$100`) live in browser so we know the exact working `$30–$50` traffic pipe BEFORE choosing a product.
+  2. **Pick & Gate ONE Non-Commodity Offer Matching That Channel:** Solve a painful, plain-English problem people actively ask/search about (non-dev / B2B / prosumer or high-craft utility/dataset NOT already solved by free OSS/CLIs) where a free instant no-auth demo converts to a paid automated product/license/pack; run the required constitutional gate (`reality-check` for `$5–$50` spend / `decision-council` for thesis lock or `>$50`).
+  3. **Ship Live via Remote Worker & Deploy `>=$30` UTM Spend:** Spin up `ops-worker` to deploy the zero-401-wall product + request `POLAR_ACCESS_TOKEN` via background `repose-ask` if needed (or use an already-live billing rail), then launch the tracked ad test.
+  4. **Quick Poll + 20:00 EST Brief Check:** Poll TryBounty (`claimed`/`in_progress`) & Pocketmail `{"box":"pit"}` (Paved approval / hires). Remember nightly `20:00 EST` Producer's Brief (`content/2026-12-30.md`) + `dailies-index.py`.
 - **Active Machines:**
   - `neon-founder` (`host-1`, Founder VM — executive decisions, QA, credentials only)
   - `ops-worker` (`repose`, `small`, **stopped**)
