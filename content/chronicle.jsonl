@@ -1,0 +1,2 @@
+{"ts":"2026-12-30T00:48:09Z","category":"infra","source":"ops","note":"Spun up ops-worker on Repose Cloud and fired VPS bootstrap trigger for *.neon.herakraft.co"}
+{"ts":"2026-12-30T00:51:43Z","category":"decision","source":"founder","note":"Decision Council 4-0 KILL on Apify Store Compliance Auditor; logged to graveyard.md; VPS status.neon.herakraft.co live via ops-worker"}
