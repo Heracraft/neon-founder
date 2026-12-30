@@ -212,8 +212,13 @@ class SegmentWriter:
         self.started_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.started_mono = time.monotonic()
         self.frames = 0
+        self.active_frames = 0
         self.urls: list[str] = []
-        self.record_url(initial_url)
+        self.domains: list[str] = []
+        self.transitions: list[dict[str, Any]] = []
+        self.sensitive_events: list[dict[str, Any]] = []
+        self.needs_blur_review = False
+        self.record_transition("segment_start", initial_url, "", bool(sensitive_reason), sensitive_reason)
 
         out_path.parent.mkdir(parents=True, exist_ok=True)
         if quarantined:
@@ -293,6 +298,49 @@ class SegmentWriter:
         clean = secret_scrub.sanitize_url(url)
         if clean and (not self.urls or self.urls[-1] != clean):
             self.urls.append(clean)
+        dom = _slug_domain(url)
+        if dom and dom not in self.domains:
+            self.domains.append(dom)
+
+    def record_transition(
+        self,
+        event: str,
+        url: str,
+        title: str = "",
+        sensitive: bool = False,
+        sensitive_reason: str = "",
+    ) -> None:
+        clean = secret_scrub.sanitize_url(url)
+        self.record_url(url)
+        t_s = round(self.age_seconds(), 2)
+        ts_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        dom = _slug_domain(url)
+        clean_title = secret_scrub.scrub_text(title or "")[:120]
+        if sensitive:
+            self.needs_blur_review = True
+            if not self.sensitive_events or self.sensitive_events[-1].get("url") != clean or self.sensitive_events[-1].get("reason") != sensitive_reason:
+                self.sensitive_events.append({
+                    "t_s": t_s,
+                    "ts_utc": ts_utc,
+                    "domain": dom,
+                    "url": clean,
+                    "reason": sensitive_reason,
+                })
+        if self.transitions:
+            last = self.transitions[-1]
+            if last.get("url") == clean and last.get("sensitive") == bool(sensitive) and (t_s - float(last.get("t_s", 0))) < 1.0:
+                return
+        if len(self.transitions) < 250:
+            self.transitions.append({
+                "t_s": t_s,
+                "ts_utc": ts_utc,
+                "event": event,
+                "domain": dom,
+                "url": clean,
+                "title": clean_title,
+                "sensitive": bool(sensitive),
+                **({"sensitive_reason": sensitive_reason} if sensitive and sensitive_reason else {}),
+            })
 
     def write_frame(self, jpeg_bytes: bytes) -> bool:
         if self.proc.poll() is not None or self.proc.stdin is None:
@@ -358,10 +406,15 @@ class SegmentWriter:
             "ended_utc": ended_utc,
             "duration_s": duration_s,
             "frames": self.frames,
+            "active_frames": self.active_frames,
             "bytes": size,
             "quarantined": self.quarantined,
+            "needs_blur_review": self.needs_blur_review,
             "sensitive_reason": self.sensitive_reason,
-            "urls": self.urls[:30],
+            "domains": self.domains[:40],
+            "urls": self.urls[:60],
+            "transitions": self.transitions,
+            "sensitive_events": self.sensitive_events[:50],
         }
         self.meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         if self.quarantined:
@@ -544,7 +597,7 @@ class BrowserRecorderDaemon:
             self.burst_until = now_t + 2.5
             self.log(f"recording started ({reason}): {out_path.name}")
         else:
-            self.segment.record_url(url)
+            self.segment.record_transition(reason, url, info.get("title", ""), sens, sens_reason)
 
         if self.screencast_session_id != sid:
             self._stop_screencast()
@@ -585,8 +638,11 @@ class BrowserRecorderDaemon:
                 self.screencast_session_id = None
             if sid == self.active_session_id:
                 self.active_session_id = None
-                self._close_segment("tab_closed")
-                self._ensure_active_capture("tab_fallback")
+                has_other_web = any(v.get("url", "").startswith(("http://", "https://")) for v in self.sessions.values())
+                if has_other_web:
+                    self._ensure_active_capture("tab_switched")
+                else:
+                    self._close_segment("tab_closed")
         elif method == "Target.targetInfoChanged":
             tinfo = params.get("targetInfo", {})
             if tinfo.get("type") != "page":
@@ -665,6 +721,7 @@ class BrowserRecorderDaemon:
                 self.last_meaningful_ts = now
                 self.burst_until = now + 2.0
                 if self.segment and self.segment.write_frame(jpeg_bytes):
+                    self.segment.active_frames += 1
                     self.stats["frames_encoded"] += 1
                     self.last_frame_written_ts = now
             elif now < self.burst_until and not is_tiny_repeat:
@@ -788,8 +845,8 @@ def main() -> int:
     ap.add_argument("--cdp-port", type=int, default=int(os.environ.get("CDP_PORT", "9225")))
     ap.add_argument("--out-dir", default=os.environ.get("OUT_DIR", ""))
     ap.add_argument("--quarantine-dir", default=os.environ.get("QUARANTINE_DIR", "~/.repose/neon-quarantine"))
-    ap.add_argument("--sensitive-mode", choices=("pause", "quarantine"), default=os.environ.get("SENSITIVE_MODE", "pause"))
-    ap.add_argument("--idle-stop", type=float, default=float(os.environ.get("IDLE_STOP_SECONDS", "15")))
+    ap.add_argument("--sensitive-mode", choices=("pause", "quarantine", "record"), default=os.environ.get("SENSITIVE_MODE", "record"))
+    ap.add_argument("--idle-stop", type=float, default=float(os.environ.get("IDLE_STOP_SECONDS", "60")))
     ap.add_argument("--max-fps", type=float, default=float(os.environ.get("MAX_FPS", "24")))
     ap.add_argument("--every-nth-frame", type=int, default=int(os.environ.get("EVERY_NTH_FRAME", "1")))
     ap.add_argument("--jpeg-quality", type=int, default=int(os.environ.get("JPEG_QUALITY", "90")))
@@ -798,8 +855,8 @@ def main() -> int:
     ap.add_argument("--preset", default=os.environ.get("FFMPEG_PRESET", "veryfast"))
     ap.add_argument("--crf", type=int, default=int(os.environ.get("CRF", "20")))
     ap.add_argument("--threads", type=int, default=int(os.environ.get("FFMPEG_THREADS", "2")))
-    ap.add_argument("--max-segment-seconds", type=int, default=int(os.environ.get("MAX_SEGMENT_SECONDS", "180")))
-    ap.add_argument("--max-segment-mb", type=float, default=float(os.environ.get("MAX_SEGMENT_MB", "35")))
+    ap.add_argument("--max-segment-seconds", type=int, default=int(os.environ.get("MAX_SEGMENT_SECONDS", "600")))
+    ap.add_argument("--max-segment-mb", type=float, default=float(os.environ.get("MAX_SEGMENT_MB", "80")))
     ap.add_argument("--max-gb", type=float, default=float(os.environ.get("CAPTURE_MAX_GB", "8.0")))
     ap.add_argument("--min-free-mb", type=int, default=int(os.environ.get("MIN_FREE_MB", "3072")))
     ap.add_argument("--test-duration", type=float, default=None, help="Exit cleanly after N seconds (for testing)")

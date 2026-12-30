@@ -17,7 +17,7 @@ After=default.target
 [Service]
 Type=simple
 WorkingDirectory=$ROOT_DIR
-ExecStart=/usr/bin/python3 $SCRIPT_DIR/browser-recorder.py --sensitive-mode pause --idle-stop 15 --max-gb 8.0
+ExecStart=/usr/bin/python3 $SCRIPT_DIR/browser-recorder.py --sensitive-mode record --idle-stop 60 --max-segment-seconds 600 --max-segment-mb 80 --max-gb 8.0
 Restart=on-failure
 RestartSec=5
 Nice=10
