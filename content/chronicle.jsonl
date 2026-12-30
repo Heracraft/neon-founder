@@ -4,3 +4,5 @@
 {"ts":"2026-12-30T01:13:15Z","category":"infra","source":"ops","note":"Stopped idle ops-worker on Repose Cloud after VPS bootstrap to conserve plan RAM (status.neon.herakraft.co remains live)"}
 {"ts":"2026-12-30T01:13:15Z","category":"brief","source":"founder","note":"Day 1 Producer's Brief written (content/2026-12-29.md); running nightly dailies harvest and cast render"}
 {"ts":"2026-12-30T04:06:33Z","category":"decision","source":"founder","note":"SheetShield (9 security questionnaire autofiller) killed 3-1 by 5-seat Decision Council (SecFill clone + 6 free incumbents + Dec 29-Jan 4 B2B blackout + + B2B CPC). 0-for-3 on Day 1 (bash spent); pivoting to Roast Circle + consumer/prosumer/fast-marketplace Thesis #4."}
+{"ts":"2026-12-30T04:15:59Z","category":"roast","source":"founder","note":"Completed Sprint 4 Roast Circle on 0-for-3 Day 1 stall; transcript in content/roasts/2026-12-30_sprint-04-stall.md"}
+{"ts":"2026-12-30T04:29:34Z","category":"decision","source":"founder","note":"Decision Council #4 (AlibiCast): KILL 3-1 (Rule 1). Universal AOV<CAC law proved on sub-$50 cold-ad products; handing off to fresh Sprint 5 thread for distribution-first Thesis #5."}
