@@ -213,6 +213,7 @@ class SegmentWriter:
         self.started_mono = time.monotonic()
         self.frames = 0
         self.active_frames = 0
+        self._scrubber = secret_scrub.SecretScrubber()
         self.urls: list[str] = []
         self.domains: list[str] = []
         self.transitions: list[dict[str, Any]] = []
@@ -315,7 +316,7 @@ class SegmentWriter:
         t_s = round(self.age_seconds(), 2)
         ts_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         dom = _slug_domain(url)
-        clean_title = secret_scrub.scrub_text(title or "")[:120]
+        clean_title = self._scrubber.scrub_text(title or "")[:120]
         if sensitive:
             self.needs_blur_review = True
             if not self.sensitive_events or self.sensitive_events[-1].get("url") != clean or self.sensitive_events[-1].get("reason") != sensitive_reason:
@@ -447,6 +448,7 @@ class BrowserRecorderDaemon:
         self.spinner_bbox: tuple[int, int, int, int] | None = None
         self.spinner_streak = 0
         self.last_stamp_mtimes = _read_stamp_mtimes()
+        self.last_focus_probe_ts = 0.0
         self.dormant = True
         self.paused_sensitive = False
         self.stats = {
@@ -516,9 +518,72 @@ class BrowserRecorderDaemon:
         self.last_stamp_mtimes = _read_stamp_mtimes()
         self.log(f"dormant ({reason}; zero CDP traffic sent)")
 
+    def _tab_visibility(self, sid: str) -> tuple[bool, bool]:
+        if self.client is None or sid not in self.sessions:
+            return False, False
+        try:
+            res = self.client.send(
+                "Runtime.evaluate",
+                {
+                    "expression": "(document.visibilityState === 'visible' ? 1 : 0) + (document.hasFocus() ? 2 : 0)",
+                    "returnByValue": True,
+                },
+                session_id=sid,
+                timeout=0.35,
+            )
+            val = int(res.get("result", {}).get("value", 0) or 0)
+            return bool(val & 1), bool(val & 2)
+        except Exception:
+            return False, False
+
+    def _find_foreground_session(self) -> str | None:
+        web_sids = [
+            sid for sid, info in self.sessions.items()
+            if info.get("url", "").startswith(("http://", "https://"))
+        ]
+        if not web_sids:
+            return None
+        if len(web_sids) == 1:
+            return web_sids[0]
+        focused_sid: str | None = None
+        visible_sids: list[str] = []
+        for sid in reversed(web_sids):
+            vis, foc = self._tab_visibility(sid)
+            if vis and foc:
+                focused_sid = sid
+                break
+            if vis:
+                visible_sids.append(sid)
+        if focused_sid:
+            return focused_sid
+        if self.active_session_id in visible_sids:
+            return self.active_session_id
+        if visible_sids:
+            return visible_sids[0]
+        if self.active_session_id in web_sids:
+            return self.active_session_id
+        return web_sids[-1]
+
+    def _sync_foreground_tab(self, now: float) -> None:
+        if (now - self.last_focus_probe_ts) < 1.5:
+            return
+        self.last_focus_probe_ts = now
+        web_count = sum(1 for info in self.sessions.values() if info.get("url", "").startswith(("http://", "https://")))
+        if web_count < 2:
+            return
+        fg = self._find_foreground_session()
+        if fg and fg != self.active_session_id:
+            self.active_session_id = fg
+            self.last_meaningful_ts = now
+            self._ensure_active_capture("tab_focus_changed")
+
     def _pick_active_session(self) -> str | None:
         if self.active_session_id and self.active_session_id in self.sessions:
             return self.active_session_id
+        fg = self._find_foreground_session()
+        if fg:
+            self.active_session_id = fg
+            return fg
         for sid, info in reversed(list(self.sessions.items())):
             url = info.get("url", "")
             if url.startswith(("http://", "https://")):
@@ -655,18 +720,30 @@ class BrowserRecorderDaemon:
                     info["url"] = new_url
                     info["title"] = tinfo.get("title", "")
                     if new_url != old_url and new_url.startswith(("http://", "https://")):
-                        self.active_session_id = sid
-                        self.last_meaningful_ts = time.monotonic()
-                        self._ensure_active_capture("url_changed")
+                        take_focus = (sid == self.active_session_id) or (self.active_session_id not in self.sessions)
+                        if not take_focus:
+                            cand_vis, cand_foc = self._tab_visibility(sid)
+                            cur_vis, _ = self._tab_visibility(self.active_session_id) if self.active_session_id else (False, False)
+                            take_focus = cand_foc or (cand_vis and not cur_vis)
+                        if take_focus:
+                            self.active_session_id = sid
+                            self.last_meaningful_ts = time.monotonic()
+                            self._ensure_active_capture("url_changed")
                     break
         elif method == "Page.frameNavigated" and session_id in self.sessions:
             frame = params.get("frame", {})
             if not frame.get("parentId"):
                 new_url = frame.get("url", "")
                 self.sessions[session_id]["url"] = new_url
-                self.active_session_id = session_id
-                self.last_meaningful_ts = time.monotonic()
-                self._ensure_active_capture("frame_navigated")
+                take_focus = (session_id == self.active_session_id) or (self.active_session_id not in self.sessions)
+                if not take_focus:
+                    cand_vis, cand_foc = self._tab_visibility(session_id)
+                    cur_vis, _ = self._tab_visibility(self.active_session_id) if self.active_session_id else (False, False)
+                    take_focus = cand_foc or (cand_vis and not cur_vis)
+                if take_focus:
+                    self.active_session_id = session_id
+                    self.last_meaningful_ts = time.monotonic()
+                    self._ensure_active_capture("frame_navigated")
         elif method == "Page.screencastFrame" and session_id == self.screencast_session_id:
             self.stats["frames_received"] += 1
             ack_id = params.get("sessionId")
@@ -776,6 +853,7 @@ class BrowserRecorderDaemon:
                 now = time.monotonic()
 
                 if not self.dormant and self.segment is not None:
+                    self._sync_foreground_tab(now)
                     # Idle timeout (immune to spinners because spinner frames don't bump last_meaningful_ts!)
                     if (now - self.last_meaningful_ts) >= self.args.idle_stop:
                         self._enter_dormant(f"idle_{self.args.idle_stop}s")
