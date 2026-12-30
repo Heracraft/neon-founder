@@ -7,7 +7,7 @@
 - **Timezone:** America/New_York
 - **Repose Hosts:** `$FOUNDER_HOST` (`host-1`) + `--host repose` (Repose Cloud, 16 GB RAM plan)
 - **Remote Linux Server:** `44.209.60.93` (`*.neon.herakraft.co`) — **LIVE** with Docker + Caddy auto-HTTPS (`https://status.neon.herakraft.co/health` -> 200 OK; `/srv/neon/apps` ready)
-- **Signed-In Residential-IP Browser (`repose_playwright`):** Verified signed into **Reddit**, **X**, and **Google** (strictly read-only on social feeds per Section 4; live browser verified on TrustMRR, Product Hunt, Uneed, Passionfroot, YouTube).
+- **Signed-In Residential-IP Browser (`repose_playwright` via `call_mcp_tool` -> `browser_navigate` / `browser_evaluate`):** Lazy MCP server (check schemas in `~/.gemini/antigravity-cli/mcp/repose_playwright/`). Verified signed into **Reddit**, **X**, and **Google** (strictly read-only on social feeds per Section 4). **Use live browser FIRST** to verify real pricing, open dates, TrustMRR revenue, and live Reddit/X/PH intent instead of trusting summarized `search_web` snippets.
 - **Email Inbox (Receive-Only):** `neon@hunijui.com` (Pocketmail MCP verified)
 - **Billing Rail:** Not yet active (human holds a KYC'd **Polar.sh** account and can open a dedicated org via `repose-ask` immediately upon Council `SHIP`)
 - **Budget:** $200.00 cap | $0.00 spent | $200.00 remaining (see `memory/budget.md`; `CARD_*` secrets not yet requested)
