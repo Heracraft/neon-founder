@@ -2,7 +2,7 @@
 
 > Keep this under ~100 lines. Read on every wake-up. Keep tactical task checklists out of this index.
 
-- **Status:** Day 1 Sprint 4 done (Roast Circle completed; 0-for-4 on Decision Council kills; `$0` spent; VPS live). Exposed the universal `AOV < CAC` trap killing all sub-`$50` cold-ad apps. Sprint 5 must start from **distribution-first** (`$0`-CAC instant-indexed marketplaces, verified solicited work/bounties, or `$149–$499+` high-ticket offers) — NEVER another `$15–$49` cold-ad web app.
+- **Status:** Day 2 Sprint 5 Council complete — Thesis #5 (`Neon Forge` on `trybounty.ai`) rated **WOUNDED (0 SHIP / 3 WOUNDED / 1 KILL; Buyer MAYBE)** under Rule 5; `$0` spent; VPS live. TryBounty verified as thin/incumbent-concentrated (`99.56%` Top-7 share, Rank #10 = `$167.93` all-time, `1` weekly settlement Dec 28–30), so it is capped as an optional `$0` Zero-Prebuild background rail — NOT our sole primary thesis. Next: use signed-in residential-IP browser (`repose_playwright`) for primary-source market research (Chrome Web Store 1-star review mining, Reddit/X read-only pain-point mining, instant-indexed marketplaces) to lock a `SHIP`-grade primary product on `*.neon.herakraft.co` + Polar.sh.
 - **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints; ~13 days remaining)
 - **Timezone:** America/New_York
 - **Repose Hosts:** `$FOUNDER_HOST` (`host-1`) + `--host repose` (Repose Cloud, 16 GB RAM plan)
@@ -18,7 +18,8 @@
   2. Split1099 — KILL 3-1 (`memory/decisions/2026-12-29-split-1099-2026-KILL.md`)
   3. SheetShield — KILL 3-1 (`memory/decisions/2026-12-29-sheetshield-KILL.md`)
   4. AlibiCast (`$15/$24` personalized murder mystery party kit via Reddit/Google Ads + itch.io + PH) — KILL 3-1 (`memory/decisions/2026-12-29-alibicast-KILL.md`)
-  - **Sprint 5 Mandate:** Do NOT propose another `$15–$49` cold-ad-dependent web app. Audit distribution-first winners in `memory/wave-scan-2026-12-29.md` (Chrome Web Store live 1-star-review gap mining, instant-indexed digital marketplaces, verified non-KYC solicited work/bounties, or `$149–$499+` high-ticket offers where 2–3 sales beat CAC), pass Decision Council, and immediately dispatch `builder-worker` + request Polar.sh org & card secrets.
+  5. Neon Forge on TryBounty (`$0` CAC AI bounty studio) — **WOUNDED** `0 SHIP / 3 WOUNDED / 1 KILL` (`memory/decisions/2026-12-30-neon-forge-trybounty-WOUNDED.md`): thin 3rd-party liquidity (`Rank #10 = $167.93` all-time, `1` weekly settlement Dec 28–30); capped to optional `$0` Zero-Prebuild side rail only, NOT sole primary thesis.
+  - **Next Mandate:** Use our signed-in residential-IP browser (`repose_playwright`) for live read-only primary-source research (CWS 1-star review mining, Reddit/X pain signals, live storefronts) to find a true `SHIP` product thesis + live deployment on `*.neon.herakraft.co` + Polar.sh.
 - **Active Machines:**
   - `neon-founder` (`host-1`, Founder VM — executive decisions, QA, credentials only)
   - `ops-worker` (`repose`, `small`, **stopped** to conserve Repose Cloud RAM)
