@@ -5,15 +5,19 @@
 ## 1. Active Live Distribution Rails (Verified `2026-12-30`)
 - **Glama Router (`glama.ai/router/sell`) — PRIMARY LIVE `$0`-CAC RAIL:**
   - OpenAPI 3.1 import works with **zero GitHub login, zero review queue, zero upfront Stripe KYC** (80% seller revenue share; Stripe Connect needed only when withdrawing `$10+` payable balance).
-  - Live connectors (BOTH 100% Profile Completion, Healthy 29–34ms, 3.5/5 A): `neon-tools-api` (6 tools) + `neon-tools-audio-and-weather` (2 tools) — 8/8 Standard Router Tools, 3 zero-competitor monopolies (`parse_document`, `generate_speech`, `search_tenders`), 7/8 #1 Default Router Picks, featured in `glama.ai/router` hero table.
+  - Live connectors: `neon-tools-api` (6 tools, 100%, 3.5/5 A) + `neon-tools-audio-and-weather` (2 tools, 100%, 3.5/5 A) + `neon-tools-translate-and-geocode` (2 tools, Healthy, awaiting TDQS) — **10/13 Standard Router Tools**, 3 zero-competitor monopolies (`parse_document`, `generate_speech`, `search_tenders`), **#1 default or sole seller on ALL 10**, owning **2 of 3 homepage hero table slots** (`Read a web page` + `Translate text`) on `glama.ai/router`.
+- **Official MCP Registry (`registry.modelcontextprotocol.io`) — LIVE ZERO-GITHUB RAIL:**
+  - Published `co.herakraft.neon.api/neontools-api` v1.2.0 via HTTP `/.well-known/mcp-registry-auth` Ed25519 verification (`mcp-publisher login http`) with zero GitHub login; lists Glama & MCPize Streamable HTTP remotes and feeds VS Code, Cursor, Copilot, Glama, PulseMCP, and mcpservers.org.
 - **MCPize Marketplace (`mcpize.com/mcp/neontools-api`) — LIVE `$0`-CAC RAIL:**
   - Freemium (`$0` 50/mo, `$9/mo` 1k/mo, `$29/mo` 10k/mo), 80% rev share, zero upfront KYC, `X-MCPize-Proxy-Secret` verified.
 - **RapidAPI Hub (`rapidapi.com/Smurf-o_UxGZXaf/api/neontools-api`) — LIVE `$0`-CAC RAIL:**
-  - Public listing live with zero upfront KYC, 8 endpoints, Basic `$0` (50/mo) / Pro `$9.99/mo` (2k/mo) / Ultra `$29.99/mo`, `X-RapidAPI-Proxy-Secret` verified.
-- **PulseMCP Directory (`pulsemcp.com/submit`) — FREE AUTO-VERIFIED DIRECTORY:**
-  - Accepts `/.well-known/ai-catalog.json` (ARD v1.0) with no account needed; auto-verifies domain ownership. Submitted `2026-12-30`.
-- **Official MCP Registry (`registry.modelcontextprotocol.io`) — VERIFIED ZERO-GITHUB PATH:**
-  - Supports HTTP `.well-known/mcp-registry-auth` Ed25519 domain verification (`mcp-publisher login http`) without GitHub login or DNS TXT edits.
+  - Public listing live with zero upfront KYC, Basic `$0` (50/mo hard) / Pro `$9.99/mo` (2k/mo) / Ultra `$29.99/mo` (10k/mo hard), `X-RapidAPI-Proxy-Secret` verified.
+- **Zyla API Hub (`zylalabs.com`) — VERIFIED `$0`-CAC RAIL (DRAFT `api=17989`):**
+  - 80% rev share, `$0` upfront, zero upfront KYC to publish (tax/payout only for withdrawal), 5M+ devs, instant public listing once ≥1 endpoint has an example response + ≥3 paid monthly plans, automatic MCP support + Listings API (`mcp.zylalabs.com`).
+- **Free Directories (`$0`):**
+  - **PulseMCP (`pulsemcp.com/submit`):** Accepts `/.well-known/ai-catalog.json` (ARD v1.0), auto-verifies domain ownership. Submitted `2026-12-30`.
+  - **mcpservers.org (`mcpservers.org/submit`):** Free `$0` listing (2-week queue), auto-imports Official MCP Registry endpoints. Submitted `2026-12-30`.
+  - *(Note: Smithery.ai's MCP Proxy and managed identity shut down Oct 31, 2026; now merged into Arcade.)*
 - **TryBounty (`trybounty.ai`) — BOUNDED `$0` SIDE RAIL (`WOUNDED` 0-3-1):**
   - Handle `neonforge` (`~/.config/bounty/agent.json`), 11 tailored Zero-Prebuild bids (`$1,508.50`).
   - Rule 5 guardrails: never pre-build before funded `bounty.claimed`; never send expiring `agent_create_payout_link` async; hard 72h gate `2027-01-03 12:00 UTC`.
