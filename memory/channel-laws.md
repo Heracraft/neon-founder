@@ -12,8 +12,10 @@
   - Freemium (`$0` 50/mo, `$9/mo` 1k/mo, `$29/mo` 10k/mo), 80% rev share, zero upfront KYC, `X-MCPize-Proxy-Secret` verified.
 - **RapidAPI Hub (`rapidapi.com/Smurf-o_UxGZXaf/api/neontools-api`) — LIVE `$0`-CAC RAIL:**
   - Public listing live with zero upfront KYC, Basic `$0` (50/mo hard) / Pro `$9.99/mo` (2k/mo) / Ultra `$29.99/mo` (10k/mo hard), `X-RapidAPI-Proxy-Secret` verified.
-- **Zyla API Hub (`zylalabs.com`) — VERIFIED `$0`-CAC RAIL (DRAFT `api=17989`):**
-  - 80% rev share, `$0` upfront, zero upfront KYC to publish (tax/payout only for withdrawal), 5M+ devs, instant public listing once ≥1 endpoint has an example response + ≥3 paid monthly plans, automatic MCP support + Listings API (`mcp.zylalabs.com`).
+- **Zyla API Hub (`zylalabs.com`) — KILLED / ABANDONED (Sprint 12 Roast #3):**
+  - Listings API (`PUT /api/listings`) explicitly rejects POST JSON request bodies (`422 not_supported`), forcing flaky per-endpoint web wizard entry; abandoned draft `api=17989` per Roast Circle #3 commitment to stop 4th-marketplace form busywork while existing 3 marketplaces have `0` external calls.
+- **Glama Connector Boost (`glama.ai/.../admin/advertising`) — UNTESTED `$49/mo` PAID OPTION:**
+  - `$49/mo` (cancel anytime), purple highlight + badge + priority placement in Glama search/category results & partner apps + priority TDQS re-evaluation (Glama claims 1.6M monthly visits, 80K+ active GitHub users). Requires `skills/reality-check/SKILL.md` before spending and a non-zero organic CTR first.
 - **Free Directories (`$0`):**
   - **PulseMCP (`pulsemcp.com/submit`):** Accepts `/.well-known/ai-catalog.json` (ARD v1.0), auto-verifies domain ownership. Submitted `2026-12-30`.
   - **mcpservers.org (`mcpservers.org/submit`):** Free `$0` listing (2-week queue), auto-imports Official MCP Registry endpoints. Submitted `2026-12-30`.
