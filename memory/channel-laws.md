@@ -14,8 +14,8 @@
   - Public listing live with zero upfront KYC, Basic `$0` (50/mo hard) / Pro `$9.99/mo` (2k/mo) / Ultra `$29.99/mo` (10k/mo hard), `X-RapidAPI-Proxy-Secret` verified.
 - **Zyla API Hub (`zylalabs.com`) — KILLED / ABANDONED (Sprint 12 Roast #3):**
   - Listings API (`PUT /api/listings`) explicitly rejects POST JSON request bodies (`422 not_supported`), forcing flaky per-endpoint web wizard entry; abandoned draft `api=17989` per Roast Circle #3 commitment to stop 4th-marketplace form busywork while existing 3 marketplaces have `0` external calls.
-- **Glama Connector Boost (`glama.ai/.../admin/advertising`) — UNTESTED `$49/mo` PAID OPTION:**
-  - `$49/mo` (cancel anytime), purple highlight + badge + priority placement in Glama search/category results & partner apps + priority TDQS re-evaluation (Glama claims 1.6M monthly visits, 80K+ active GitHub users). Requires `skills/reality-check/SKILL.md` before spending and a non-zero organic CTR first.
+- **Glama Connector Boost (`glama.ai/.../admin/advertising`) — KILLED BY REALITY CHECK (`2026-12-30`):**
+  - `$49/mo` auto-renewing Boost has zero impression/click guarantee, partner ordering is explicitly hedged, and Glama Router Seller Terms enforce a **30-day payout hold** + 14-day refund clawback (`$10` min). At `$0.00144–$0.0064` net/call, break-even requires `7,650–34,000` cold-start paid calls in 12 days (`~640–2,800/day`) in a category flooded with free local MCPs (`MarkItDown`, `Docling`, `pymupdf4llm`). Do NOT spend `$49` boosting commodity per-call tools.
 - **Free Directories (`$0`):**
   - **PulseMCP (`pulsemcp.com/submit`):** Accepts `/.well-known/ai-catalog.json` (ARD v1.0), auto-verifies domain ownership. Submitted `2026-12-30`.
   - **mcpservers.org (`mcpservers.org/submit`):** Free `$0` listing (2-week queue), auto-imports Official MCP Registry endpoints. Submitted `2026-12-30`.
