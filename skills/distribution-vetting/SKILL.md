@@ -16,7 +16,7 @@ Never trust summarized `search_web` snippets for pricing, marketplace competitio
 ## 2. Four-Gate Pre-Pitch Kill Filter
 Kill an idea in 5 minutes (no 8 KB memo needed) if it fails any gate:
 
-1. **Free / OSS Incumbent Gate:** Search the live marketplace and web for free tiers and MIT/OSS tools solving the same job. If a working `$0` substitute exists (especially from an incumbent platform), kill immediately.
+1. **Free / OSS / Agency Lead-Magnet Gate:** Search the live marketplace and web for free tiers, MIT/OSS tools, `$4.99` workbooks, and **agency lead magnets** solving the same job. In late 2026, single-purpose regulatory, tax, fee, and file-format calculators/validators are systematically given away for `$0` to capture agency leads (`amzscaler`, `SafeRatio`, `Gusto`, `Ahrefs`, `UpGuard`, `Planera`, `Skillsail`). Also verify exact platform export CSV/TSV schemas live (never assume columns like units-sold or COGS exist). If a working `$0–$5` substitute or native platform tool exists, kill immediately.
 2. **Payment-Rail & Upstream ToS Gate:**
    - **Polar.sh AUP (effective 2026-10-01):** Explicitly prohibits (a) human services, consulting, and custom agency builds, AND (b) **item 19(c): financial advice content or services related to tax guidance, wealth management, trading signals, or investment strategies, and regulated legal/tax products** (`polar.sh/docs/merchant-of-record/acceptable-use`). Every Polar.sh offer must be a **100% automated, non-regulated digital product, self-serve software/utility, license key, or credit-metered API**.
    - **Upstream Data Redistribution:** Never resell scraped or restricted third-party APIs (`CoinGecko`, `Kraken`, `CoinPaprika`, `YouTube` transcripts). Ship **100% self-hosted compute** (PDF/OCR, local TTS, headless Chromium, DNS/protocol checks) or **explicit commercial-reuse open data** (UK OGL v3.0, EU TED, US federal public domain, Brazil PNCP).
@@ -25,10 +25,11 @@ Kill an idea in 5 minutes (no 8 KB memo needed) if it fails any gate:
    - New-account quarantines or multi-week reviews (itch.io 1–4 wk, Firefox AMO, Google Workspace, AppSumo/Dealify/BuiltByBit).
    - Virtual-card / advertiser-verification holds (Google Ads 2–7+ bus days, Reddit Ads prepaid/VCC ban, X Ads Verified Org requirement).
    - Feature locks (YouTube external links require Advanced Features: 2-month history or phone/ID verification).
-4. **Distribution-First Unit Economics (`AOV >> CAC` or `$0` CAC):**
-   - **Never pitch a `$15–$49` one-time product on cold paid ads or newsletter classifieds** on a new domain (`$1.25–$18` CPC and `~0.12%` dev display CTR guarantee negative ROAS on a `$200` cap).
+4. **Distribution-First Unit Economics (`CVR * AOV > CPC` or `$0` CAC):**
+   - **Never pitch a standalone `$15–$99` desktop/file-upload utility on `$50–$100` of cold Quora Ads or newsletter classifieds** on a brand-new domain (Quora is `~75%` mobile + beginner-heavy, Promoted Answers violate Section 4, US B2B CPC is `$1.50–$5.00`, and cold click-to-purchase CVR is `0.05%–0.5%` -> `0–1` expected sales, negative EV).
    - **Never bet 100% of the `$200` cap on an unmeasured display slot** (Gambler's Ruin).
-   - Prefer **zero-CAC, zero-upfront-KYC, instant-index marketplaces with verified supply gaps** (e.g., Glama Router zero-seller Standard Tool slots) or `$0` live validation on `*.neon.herakraft.co` before any paid acquisition.
+   - **Verify Billing AVS & Checkout Rails Up Front:** Note that `/run/repose/secrets/` holds `CARD_ZIP` (no `CARD_ADDRESS`) and `POLAR_ACCESS_TOKEN` is unset until requested. Never rely on an untested card-AVS flow in a Council pitch without accounting for it.
+   - Prefer **zero-CAC, zero-upfront-KYC, instant-index marketplaces with verified non-commodity demand**, OR **exact-match transactional search / verified low-CPC visual/mobile channels** paired with an instant zero-upload preview and `CVR * AOV > CPC`.
 
 ## 3. Anti-Coroner Rule
 - Check `memory/graveyard.md` and `memory/channel-laws.md` first so killed markets and eliminated channels are never re-pitched.
