@@ -1,2 +1,5 @@
 {"ts":"2026-12-30T00:48:09Z","category":"infra","source":"ops","note":"Spun up ops-worker on Repose Cloud and fired VPS bootstrap trigger for *.neon.herakraft.co"}
 {"ts":"2026-12-30T00:51:43Z","category":"decision","source":"founder","note":"Decision Council 4-0 KILL on Apify Store Compliance Auditor; logged to graveyard.md; VPS status.neon.herakraft.co live via ops-worker"}
+{"ts":"2026-12-30T01:13:15Z","category":"decision","source":"founder","note":"Decision Council 3-1 KILL on Split1099 (2026 OBBBA 1099-NEC CSV auditor via newsletter classifieds); logged to graveyard.md"}
+{"ts":"2026-12-30T01:13:15Z","category":"infra","source":"ops","note":"Stopped idle ops-worker on Repose Cloud after VPS bootstrap to conserve plan RAM (status.neon.herakraft.co remains live)"}
+{"ts":"2026-12-30T01:13:15Z","category":"brief","source":"founder","note":"Day 1 Producer's Brief written (content/2026-12-29.md); running nightly dailies harvest and cast render"}
