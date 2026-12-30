@@ -3,3 +3,4 @@
 {"ts":"2026-12-30T01:13:15Z","category":"decision","source":"founder","note":"Decision Council 3-1 KILL on Split1099 (2026 OBBBA 1099-NEC CSV auditor via newsletter classifieds); logged to graveyard.md"}
 {"ts":"2026-12-30T01:13:15Z","category":"infra","source":"ops","note":"Stopped idle ops-worker on Repose Cloud after VPS bootstrap to conserve plan RAM (status.neon.herakraft.co remains live)"}
 {"ts":"2026-12-30T01:13:15Z","category":"brief","source":"founder","note":"Day 1 Producer's Brief written (content/2026-12-29.md); running nightly dailies harvest and cast render"}
+{"ts":"2026-12-30T04:06:33Z","category":"decision","source":"founder","note":"SheetShield (9 security questionnaire autofiller) killed 3-1 by 5-seat Decision Council (SecFill clone + 6 free incumbents + Dec 29-Jan 4 B2B blackout + + B2B CPC). 0-for-3 on Day 1 (bash spent); pivoting to Roast Circle + consumer/prosumer/fast-marketplace Thesis #4."}
