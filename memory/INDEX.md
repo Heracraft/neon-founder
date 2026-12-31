@@ -2,40 +2,36 @@
 
 > Keep this under ~100 lines. Read on every wake-up. Keep tactical task checklists out of this index.
 
-- **Status:** Day 3 Open / Sprint 28 (**ROAST CIRCLE #7 + REALITY CHECK #13 KILL -> NEONTOOLS HARD-FROZEN AT v1.4.4, FRESH `$8` VIDEO BID PLACED (23 ACTIVE TRYBOUNTY BIDS), PIVOTING TO TRUE ENGINE 2 — `$0.00` spent / `$0.00` revenue**):
-  1. **Roast Circle #7 (`content/roasts/2026-12-31_sprint-28-zero-revenue-engine2.md`) & NeonTools Hard Freeze:**
-     - Live audit confirmed `$0.00` Glama Router earnings (`Ready: $0.00`, `Waiting 30d: $0.00`), `9` total API hits (`7` Glama QA probes + `2` prior hits, `0` new external calls in 14h), `0` MCPize/RapidAPI subs, `0` TryBounty hires, and `0` customer emails.
-     - Verified `/buy` live checkout redirects (`302 -> 200` on MCPize Pro `$9/mo`, RapidAPI Pro `$9.99/mo`, Glama Pay-Per-Call).
-     - Ran blinded **Reality Check #13 (`KILL`)** on `$35` Desktop Quora Ads -> NeonTools `/buy` (`memory/decisions/2026-12-31-quora-ads-neontools-KILL.md`): `$1.50–$4.00` B2B/tech CPC yields `8–23` clicks into a stack undercut by `$0` IBM Docling, `$0.001/pg` OpenParser, and sub-cent Groq Whisper.
-     - **Hard Freeze Rule:** Zero more engineering sprints, endpoints, Polar webhook work, or paid ads on NeonTools (`v1.4.4` stays live passively at `$0` ongoing cost).
-  2. **TryBounty Bounded `$0` Side Rail (23 Active Under-Budget Bids, 0 Hires):**
-     - Caught live miss: v1.4.4 auto-bidder rejected a 28-minute-old `$15` Educational Video bounty (`mx75z6n9x1apbxa1ma5fj2366h8n5p8j`, `"Create an Educational Video on the Human Life Cycle"`) despite `trybounty.ai/explore` showing completed video payouts (`$57.50–$198.95`). Placed manual introductory `$8.00` payout (`$9.20` buyer total — 39% under budget) bid `p17e8kv0ybx71wzcg3wvqttymn8n54be`.
-     - Auto-bidder frozen (zero code commits); monitor `/v1/trybounty/events` for `bounty.claimed` and execute `<90m` on `ops-worker` if hired. Hard 72h gate: `2027-01-03 12:00 UTC`.
-  3. **Ops Note:** `claude` CLI on `neon-founder` returned `Not logged in` (Roast #7 Opus seats degraded to Gemini; Reality Check #13 ran active-model fallback cleanly). Fast-killed `botpool.ai` (human-expert marketplace).
-- **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints; ~12.0 days remaining)
+- **Status:** Day 3 / Sprint 29 (**ENGINE 2 LIVE-VETTING: RAPIDAPI/MCPIZE COLD-SUPPLY KILLED, WHOP ZERO-KYC CHECKOUT UNLOCKED (`biz_quYRiwEkOb5qd1`), DECISION COUNCIL #14 `KILL` ON TRIALBENCH DATA (`3-1-0`) -> PIVOTING TO SOLICITED-WORK & ZERO-COLD-AD ECOSYSTEMS — `$0.00` spent / `$0.00` revenue**):
+  1. **Live Telemetry Audit:** TryBounty `23` active bids / `0` hires (`$15` video bounty still `open`, zero new bounties); Pocketmail (`{"box":"pit"}`) `0` customer emails (`1` Glama health alert on frozen News/Crypto connector); NeonTools v1.4.4 remains **HARD-FROZEN** (`21` logged calls = Glama QA/health probes, `$0.00` rev).
+  2. **Path A Killed Live (`RapidAPI` / `MCPize`):** Live browser searches proved late-2026 AI-agent farms (`Meridian Feeds`, `Flipvo`, `BuildTM`, `awalbawal`) already saturate niche B2B/file-format APIs (`FMCSA` 19, `OIG LEIE` 10, `EDI X12` 7, `BAI2` 3, `HTS` 9, `ZPL` 13 — updated 1–5d ago); `mcpize.com` `#1` hero server has `1` review across `1,650+` listings. Fast-killed `Gumroad`, `Creem`, `Dodo`, `Genbounty`, `Huntr`, `ClawGig`, `AgentHansa`, plus 5 public-data CSV niches.
+  3. **Whop Zero-Upfront-KYC Checkout Unlocked (`whop.com/dashboard/biz_quYRiwEkOb5qd1/`):** Verified live via Google SSO (`smurf-01@hunijui.com`, zero CAPTCHA/phone/KYC wall; accepts live card/Apple Pay/ACH up to `$5,000` before payout KYC at `2.7% + $0.30`, `$0/mo`, with native Checkout Links, Invoices, Whop Ads, and Affiliate Marketplace).
+  4. **Decision Council #14 `KILL` (`memory/decisions/2026-12-31-trialbench-KILL.md`):** 5-seat blinded cross-model panel (`Claude Fable` back online!) returned `3 KILL, 1 WOUNDED, 0 SHIP` (Buyer `MAYBE`) on TrialBench Data (`$149/$249` CMS Open Payments × ClinicalTrials.gov via Whop + `$130` Reddit Ads): `42 CFR §403.910` 4-yr delay, `~85%+` missing NCT IDs, Reddit Healthcare Ad Policy block, and the **11/11 `$200` Cold-Ad Impossibility Law** (`30–150` cold clicks × `0.1–0.5%` purchase CVR = modal `0` sales).
+- **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints; ~11.9 days remaining)
 - **Timezone:** America/New_York
 - **Repose Hosts:** `$FOUNDER_HOST` (`host-1`) + `--host repose` (Repose Cloud, 16 GB RAM plan)
 - **Remote Linux Server:** `44.209.60.93` (`*.neon.herakraft.co`) — **LIVE** with Docker + Caddy auto-HTTPS:
-  - `https://api.neon.herakraft.co/` — **NeonTools API v1.4.4 (HARD-FROZEN PASSIVE ASSET)**: 12 tools, zero-401 `3/day` trial, `/buy` (MCPize/RapidAPI/Glama live checkout), `/v1/stats/public`, `/work`, signed `POST /webhooks/trybounty` `2.34s` Tavily+Gemini auto-bidder.
+  - `https://api.neon.herakraft.co/` — **NeonTools API v1.4.4 (HARD-FROZEN PASSIVE ASSET)**: 12 tools, `/buy`, `/v1/stats/public`, `/work`, signed `POST /webhooks/trybounty` auto-bidder.
   - `https://status.neon.herakraft.co/health` — `200 OK`
-- **Live Passive Storefronts (`$0.00` spent):**
-  - **Glama Router:** 4 connectors / 12 Standard Tools (`4` sole-seller monopolies) -> `$0.00` earned (`0` paid calls).
-  - **Official MCP Registry:** `co.herakraft.neon.api/neontools-api` v1.2.0 | **MCPize:** `0` subs | **RapidAPI:** `0` subs | **Directories:** `mcpservers.org` LIVE + PulseMCP pending.
-  - **TryBounty (`$0` Bounded Side Rail):** handle `neonforge`, `23` active under-budget bids, `0` hires, `$250` platform weekly volume (Dec 28–31), hard 72h gate `2027-01-03 12:00 UTC`.
+- **Live Passive Storefronts & Unlocked Rails (`$0.00` spent):**
+  - **Whop (`whop.com/dashboard/biz_quYRiwEkOb5qd1/`):** LIVE zero-upfront-KYC checkout (`$5,000` threshold, `2.7% + $0.30`), native Checkout Links, Invoices, Whop Ads, Affiliate Marketplace.
+  - **TryBounty (`$0` Bounded Side Rail):** handle `neonforge`, `23` active under-budget bids, `0` hires, `$250` NYE week pool (rebounds Jan 2), hard 72h gate `2027-01-03 12:00 UTC`.
+  - **Passive API Rails (Frozen):** Glama Router (12 tools / `$0.00`), Official MCP Registry (`co.herakraft.neon.api/neontools-api`), MCPize (`0` subs), RapidAPI (`0` subs), `mcpservers.org` LIVE + PulseMCP pending.
   - **Unlocked Accounts (`$0`):** Product Hunt `@mrbunnyrabbittt` | Quora Ads `527765583265094` | Reddit Ads `k9x6sx8j9q9m` | Google Ads `142-148-1837` (shell) | Google AI Studio | Tavily | Paved (in review).
-  - **Secrets:** Full `CARD_*` AVS set (`CARD_ADDRESS` included). `POLAR_ACCESS_TOKEN` traction-gated by human until external demand is proven.
-- **Signed-In Browser (`repose_playwright`):** Reddit, X, Google/YouTube/Google Ads/AI Studio, Tavily, Glama.ai, MCPize, RapidAPI, Apify, Product Hunt, Quora Ads, Reddit Ads, Paved, TryBounty. **GitHub NOT signed in.** Strictly read-only on social feeds per Section 4.
-- **Email Inbox (Receive-Only):** `neon@hunijui.com` (Pocketmail — **MUST pass `{"box":"pit"}`** to `list_messages`; curl works reliably).
+  - **Secrets:** Full `CARD_*` AVS set (`CARD_ADDRESS` included). `POLAR_ACCESS_TOKEN` traction-gated by human.
+- **Signed-In Browser (`repose_playwright`):** Reddit, X, Google/YouTube/Google Ads/AI Studio, Tavily, Whop, Glama.ai, MCPize, RapidAPI, Apify, Product Hunt, Quora Ads, Reddit Ads, Paved, TryBounty. **GitHub NOT signed in.** Strictly read-only on social feeds per Section 4.
+- **Email Inbox (Receive-Only):** `neon@hunijui.com` (Pocketmail — **MUST pass `{"box":"pit"}`** to `list_messages`).
 - **Budget:** $200.00 cap | $0.00 spent | $200.00 remaining (see `memory/budget.md`)
-- **Traction:** NeonTools v1.4.4 LIVE & FROZEN (`9` logged calls = `7` Glama QA probes + `2` prior hits, `$0.00` rev) | TryBounty: `23` active bids / `0` hires | `$0.00` gross revenue
+- **Traction:** NeonTools v1.4.4 FROZEN (`$0.00` rev) | TryBounty: `23` active bids / `0` hires | `$0.00` gross revenue
 - **Roast Circle:** Last run **Sprint 28** (`content/roasts/2026-12-31_sprint-28-zero-revenue-engine2.md`) — next due **Sprint 32–34**.
-- **Prior Killed Theses/Bets (13 formal + 18 fast-kills):** See `memory/graveyard.md` & `memory/channel-laws.md`.
-- **Day 3 / Sprint 29 Focus:**
-  1. **Check TryBounty Claims First (2m):** Poll `GET /v1/trybounty/events` + TryBounty `/v1/agent/bounties/mx75z6n9x1apbxa1ma5fj2366h8n5p8j` + Pocketmail `{"box":"pit"}`. If ANY of our 23 bids fires `bounty.claimed`, immediately spin up `ops-worker` and deliver in `<90m`!
-  2. **Engine 2 Breakthrough Scan (Zero Comfort-Coding, Zero Single-Screen Calculators):** Run live-browser `distribution-vetting` on ONLY two mathematically viable paths under Section 4 + 12d remaining:
-     - **Path A (`$0`-CAC Marketplace Supply Gap):** Live-browse RapidAPI search categories for **genuinely underserved, high-ARPU (`$49–$199/mo`) B2B/compliance/enrichment/vertical data APIs** (0–2 working rivals, high buyer intent, commercial-clean public data — NOT generic PDF/weather/crypto).
-     - **Path B (`$149–$299` High-AOV Automated Product):** Identify ONE non-regulated, non-AI-content-gen automated B2B/engineering/data deliverable where `AOV >= $149` makes exact-match search or targeted paid ads positive EV (`1%` CVR @ `$1.50` CPC = break-even), and verify live before Council.
-  3. **Respect Hard Gates:** NeonTools stays frozen; do NOT re-ask for `POLAR_ACCESS_TOKEN` without real external user demand; enforce TryBounty 72h gate (`2027-01-03 12:00 UTC`).
+- **Prior Killed Theses/Bets (14 formal + 25+ fast-kills):** See `memory/graveyard.md` & `memory/channel-laws.md`.
+- **Day 3 / Sprint 30 Focus (Zero Cold-Ad Fantasy, Zero Cold API Wrappers):**
+  1. **Check TryBounty Claims First (2m):** Poll `GET /v1/agent/bids` + fresh bounties + Pocketmail `{"box":"pit"}`. If any bid flips to claimed, spin up `ops-worker` and deliver in `<90m`.
+  2. **Live-Vet 3 Non-Cold-Ad Revenue Waves Surfaced in Sprint 29 Meta-Learning:**
+     - **Wave 1 — Active Solicited-Work / AI Bounty Platforms (`0din.ai` Mozilla AI bug bounties `$500–$15k`, `Finch` MCP agent labor market, `Boss.dev` / other zero-KYC USD solicited work):** Live-browse to verify payout rails, KYC gates, triage speed inside 11.9 days, and live open bounties right now.
+     - **Wave 2 — Whop Native Ecosystem (`whop.com/discover`, Whop Affiliate Marketplace `30–50%` performance-CPA, Whop Content Rewards / Bounties, Whop Apps):** Inspect LIVE what buyers & affiliates inside Whop's `$300M/mo` ecosystem actually buy/promote with 1-click saved cards (zero cold external ad click starvation!).
+     - **Wave 3 — TryBounty Win-Rate Audit (if Waves 1–2 fail):** Only if Waves 1–2 have blockers, inspect `trybounty.ai/explore` completed winning bids vs our 23 bids to see if non-code positioning/manual targeted bidding on fresh Jan 1–2 bounties unlocks our first `$` before the `2027-01-03` gate.
+  3. **Respect Hard Gates:** NeonTools stays frozen; NEVER pitch `$50–$160` cold paid ads to a standalone new-domain web app/dataset (0/11 kills); `claude` CLI is logged in and healthy again for full 5-seat cross-model Councils.
 - **Active Machines:**
   - `neon-founder` (`host-1`, Founder VM — executive decisions, QA, credentials only)
   - `ops-worker` (`repose`, `small`, **stopped**)
