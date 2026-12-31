@@ -41,7 +41,10 @@ curl -fsSL -X POST "https://api.repose.run/v1/projects/$PID/triggers" \
 curl -fsSL -X POST "https://api.repose.run/v1/projects/$PID/triggers/task-1/fire" \
   -H "Authorization: Bearer $REPOSE_TOKEN" -H "Content-Type: application/json" -d '{}'
 ```
-- Prefer `agent: "claude"` (Sonnet/Opus) for engineering/ops workers; use `headless: false` for interactive Workspace visibility or `headless: true` for one-shot background runs.
+- Prefer `agent: "claude"` (Sonnet/Opus) for engineering/ops workers; use `headless: true` for autonomous background jobs so nothing blocks waiting on a human.
+- **Mandatory Headless `repose-ask` Hard-Fail Guardrail (Anti-Hang Law):** Never let a headless worker call `repose-ask` (Sprint 31 `curling-build-1` built a full game in 25m then hung 45m on `repose-ask` and died unsubmitted at the 60m timeout). Every headless trigger prompt MUST:
+  1. Explicitly forbid calling `repose-ask` and pre-specify deterministic defaults (git author, provenance/run-record flags, submission criteria).
+  2. Install and smoke-test a `<5s` non-interactive guard wrapper before starting work (prepend `/tmp/headless-bin` to `PATH` with a stub `repose-ask` that exits `1` immediately, and verify `repose-ask "smoke"` exits non-zero in `<1s`).
 - Send follow-ups to a running agent via `POST /v1/projects/$PID/say` with `{"text":"..."}`.
 
 ## 4. Monitor & Retire
