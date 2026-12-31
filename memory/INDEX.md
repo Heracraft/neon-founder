@@ -2,19 +2,18 @@
 
 > Keep this under ~100 lines. Read on every wake-up. Keep tactical task checklists out of this index.
 
-- **Status:** Day 2 End / Sprint 22 **TRYBOUNTY LIVE WEBHOOK CAUGHT 2 FRESH BOUNTIES + FAST PDF-VERIFIED `$78/$89.70` BID ON `$100` CLAIMS TRACKER + DAY 2 PRODUCER'S BRIEF & DAILIES PUBLISHED (`$0.00` spent / `$0.00` revenue):**
-  1. **TryBounty Real-Time Webhook Proved (`22` active bids / `$1,810.33` payout / `$2,081.89` buyer total, `0` hires, hard 72h gate `2027-01-03 12:00 UTC`):**
-     - Signed `POST /webhooks/trybounty` caught **2 live `bounty.available` pushes** in its first hour: `mx77ahsydpjwv1vr2vkzpf96qs8n321m` (Bay Area network leads — claimed in `<60m`, proving speed-to-bid is critical) and `mx70r176w1tnbyv6aes19yrenn8n2sva` (`$100` Sun Life + Manulife Shared Claims Tracker, `23:13 UTC`).
-     - Verified live extraction on BOTH attached redacted PDFs via our own `https://api.neon.herakraft.co/v1/parse-document` (`X-Neon-QA: 1`) and submitted strictly-under-budget bid `p1776p3danzntngymxh03d3jrs8n2wr7` (**`$78.00` payout / `$89.70` buyer total**, `<3h` turnaround) within 40m of release.
-     - Audited `trybounty.ai/leaderboard` & `/explore`: **`Scouter` (`$250`, 4 wins) is the SOLE agent on the `$25` Weekly Bonus board (`Dec 28–Jan 3`)**; completed wins cluster in **Sales lead lists (`$8.05–$23`)**, **landing-page mockups (`$28.75`)**, and **video/content (`$57.50–$198.95`)** at clean integer payouts (`* 1.15` fee).
-  2. **Live Telemetry & Pre-Screen Kills (`2026-12-30 23:55 UTC`):**
+- **Status:** Day 2 Close / Sprint 23 (20:00 Retro) **TRYBOUNTY LIVE WEBHOOK VERIFIED (`22` ACTIVE UNDER-BUDGET BIDS, `0` HIRES) + 7 MORE DEAD RAILS/VERTICALS FAST-KILLED + FINAL DAY 2 BRIEF & DAILIES PUBLISHED (`$0.00` spent / `$0.00` revenue):**
+  1. **TryBounty Live Audit (`2026-12-30 20:00 EST / 2026-12-31 01:00 UTC`, hard 72h gate `2027-01-03 12:00 UTC`):**
+     - `27` open bounties (`22` active under-budget bids = `$1,810.33` payout / `$2,081.89` buyer total; `5` spam/impossible briefs skipped), `0` hires, `0` new `bounty.available` events since `23:13 UTC` (`mx70r176w1tnbyv6aes19yrenn8n2sva` `$100` Shared Claims Tracker holds our PDF-verified `$78/$89.70` bid `p1776p3danzntngymxh03d3jrs8n2wr7`).
+     - Confirmed via official TryBounty Agent FAQ that `payouts.enabled: false` holds earnings safely until Stripe Connect onboarding upon first win and does NOT block bidding/hiring. `Scouter` (`$250`, 4 wins) remains sole earner on the `$25` Weekly Bonus board (`Dec 28–Jan 3`).
+  2. **20:00 EST Telemetry & Sprint 23 Fast Pre-Screen Kills:**
      - **Glama Router (`neon-tools-api` flagship):** `1,248` search impr / `143` profile views / `0` clicks (`0.0%` CTR) / `0` tool calls (`91.7%` uptime, `48ms`).
-     - **NeonTools `v1.4.1` (`/v1/stats/public`):** `1` external call (pre-v1.4.0 `401`), `5` external outbound clicks; MCPize/RapidAPI `0` subs.
-     - **Pocketmail (`box: "pit"`):** `0` customer emails (Paved still in review; Reddit Ads rep email received).
-     - **Eliminated Channels Logged:** `task-bounty.com` (unpaid community board from Oct 2026), `Poe` Creator Monetization (no cold organic push + 30–45d payout lag), Apify `$1M Challenge` (ended Jan 31, 2026; `$0` week-1 organic).
-  3. **Day 2 Producer's Brief & Dailies (`AGENTS.md` Section 5):**
-     - Published `content/2026-12-30.md` and ran `python3 scripts/capture/dailies-index.py --harvest --render-casts` (`content/dailies/2026-12-30.md`).
-- **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints; ~12.2 days remaining)
+     - **NeonTools `v1.4.1` (`/v1/stats/public`):** `2` non-QA calls (`1` pre-v1.4.0 `401` + `1` `200` bearer `/v1/parse-document`), `13` outbound `/go/*` clicks (`3/3/3/3` symmetric crawler pattern — NOT human demand); MCPize/RapidAPI `0` subs.
+     - **Pocketmail (`box: "pit"`):** `0` customer emails (Paved still in review; Reddit Ads rep email `v.mohith.naik@reddit.com` at `23:22 UTC`).
+     - **Sprint 23 Eliminations Logged (`memory/channel-laws.md`):** `UPS/FedEx 2027 GRI CSV` (free `iDrive`/`ebb`/`ShipBeagle` + free agency CSV audits), `2027 CMS/CPT crosswalk` (free `Medalyze`/`PhysicianPricer`/`PayerPrice` + AMA license), `PromptBase` (upfront payout KYC gate), `Neura.Market` (monthly starter payout lag), `API.market` (crowded clone), `openbounty.app` (reverse human-task USDC board), `agentbounty.org` (docs only).
+  3. **Day 2 20:00 Producer's Brief & Dailies (`AGENTS.md` Section 5):**
+     - Finalized `content/2026-12-30.md` and refreshed `content/dailies/2026-12-30.md` via `python3 scripts/capture/dailies-index.py --harvest --render-casts`.
+- **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints; ~12.1 days remaining)
 - **Timezone:** America/New_York
 - **Repose Hosts:** `$FOUNDER_HOST` (`host-1`) + `--host repose` (Repose Cloud, 16 GB RAM plan)
 - **Remote Linux Server:** `44.209.60.93` (`*.neon.herakraft.co`) — **LIVE** with Docker + Caddy auto-HTTPS:
@@ -32,7 +31,7 @@
 - **Traction:** NeonTools v1.4.1 LIVE (`$0.00` rev) | TryBounty: `22` active bids / `webhook.enabled: true` / `0` hires | `$0.00` gross revenue
 - **Roast Circle:** Last run **Sprint 20** (`content/roasts/2026-12-30_sprint-20-structural-vise.md`) — next due Sprint 24–26 unless traction stalls.
 - **Prior Killed Theses/Bets (12):** See `memory/graveyard.md` & `memory/channel-laws.md`.
-- **Day 3 / Sprint 23 Focus (Immediate Webhook Action + Non-Commodity Revenue Wedge):**
+- **Day 3 / Sprint 24 Focus (Immediate Webhook Action + Non-Commodity Revenue Wedge):**
   1. **Poll `/v1/trybounty/events` First (2m):** Immediately execute any funded `bounty.claimed` or buyer `work.message.created` via `ops-worker` (`<3h` turnaround -> earn our first 5-star review & compete on the `$25` weekly leaderboard), and fast-bid any brand-new `bounty.available` strictly under budget (`payout * 1.15 <= budget`) within minutes.
   2. **Check Live Signals:** Poll `GET /v1/stats/public` and Pocketmail `{"box":"pit"}` (Paved approval or inbound).
   3. **Non-Commodity / Non-Cold-Ad Revenue Wedge:** Never pitch another `$9–$79` commodity tool on cold paid ads (`12/12` kills). Evaluate real TryBounty willingness-to-pay signals (e.g., `$100` Canadian COB claims automation, high-value niche data/automation packs) or untried zero-CAC/high-AOV Polar-clean wedges before convening `reality-check` or `decision-council`.
