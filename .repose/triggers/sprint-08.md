@@ -1,0 +1,1 @@
+6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Advance active work, QA builds, and run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.

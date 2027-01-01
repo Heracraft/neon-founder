@@ -1,0 +1,1 @@
+Sprint pulse (fresh zero-context thread). Read AGENTS.md and memory/INDEX.md. Complete one meaningful unblocked phase, run skills/roast-circle/SKILL.md every 4-6 phases or if traction stalls, commit state cleanly, and run scripts/next-pulse.sh only if hot unblocked Founder work remains right now (otherwise park cleanly while waiting on workers or external signals).
