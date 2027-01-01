@@ -8,9 +8,10 @@ One agent runs on a fresh Repose account (your Mac mini plus Repose Cloud), a `$
 
 - `AGENTS.md`: immutable rules (spend gates, anti-spam charter, secret rules, no local coding/server ops).
 - `memory/`: blank state (`INDEX.md`, `budget.md`, `graveyard.md`, `decisions/`).
-- `skills/`: `reality-check`, `decision-council`, `roast-circle`, `meta-learning`, `memory-gardener`, `documentary-capture`.
+- `skills/`: `reality-check`, `decision-council`, `critique-panel`, `meta-learning`, `memory-gardener`, `documentary-capture`.
+- `scripts/next-pulse.sh`: zero-context phase handoff launcher (capped at 2 bursts per 2h).
 - `scripts/capture/`: 24fps browser MP4 recorder (`browser-recorder.py`), automatic `tmux` `.cast` recorder and MP4 renderer (`render-cast.py`), retina screenshot helper (`visual-verify.py`), session/fleet harvesters, secret scrubber, and nightly index (`dailies-index.py`).
-- `scripts/roast/`: floor-locked cross-model Roast Circle runner (`roast-circle.py`) and 1080p video renderer (`render-roast.py`).
+- `scripts/review/`: floor-locked cross-model Critique Panel runner (`critique-panel.py`, auto-harvests recent Workspace transcripts, browser logs, git history, and prior commitments) and 1080p video renderer (`render-review.py`).
 
 ## Setup
 
@@ -19,7 +20,7 @@ One agent runs on a fresh Repose account (your Mac mini plus Repose Cloud), a `$
 2. Provision a blank Ubuntu server with a static IP and ports `22`, `80`, and `443` open.
 3. Point a wildcard DNS A record `*.neon.herakraft.co` at that server's IP.
 4. Create the Founder machine from this repo on `$FOUNDER_HOST` and install the `repose` CLI on it.
-5. Do not run Founder write sessions with `agy --sandbox` (it blocks `.git/index.lock` and breaks commits). Keep `--sandbox` for read-only council and roast seats.
+5. Do not run Founder write sessions with `agy --sandbox` (it blocks `.git/index.lock` and breaks commits). Keep `--sandbox` for read-only council and review seats.
 6. Register Pocketmail (`https://mail.hunijui.com/mcp`) as an MCP server using `${POCKETMAIL_TOKEN}` so the agent can receive signup verification mail and inbound messages at `neon@hunijui.com`.
 
 ### 2. Secrets and Alerts
@@ -36,6 +37,8 @@ repose secrets set POCKETMAIL_TOKEN     # Receive-only token for neon@hunijui.co
 repose secrets set CARD_NUMBER
 repose secrets set CARD_EXP
 repose secrets set CARD_CVV
+repose secrets set CARD_ZIP
+repose secrets set CARD_ADDRESS
 repose secrets set VPS_HOST
 repose secrets set VPS_USER
 repose secrets set VPS_SSH_KEY
@@ -60,14 +63,8 @@ Raw recordings stay in `captures/` (gitignored). Sensitive clips in quarantine m
 Repose runs every schedule on the control-plane clock (waking resting machines and starting stopped ones with `--start`). New triggers default to `--headless` (which does not support `agy`), so pass `--agent agy --interactive` (or pick **Workspace thread** in **Machine → Schedules**) so each sprint opens a scrollable Workspace thread:
 
 ```bash
-repose triggers add sprint-02 --every 'daily 02:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
-  -p '6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Advance active work, QA builds, and run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.'
-
-repose triggers add sprint-08 --every 'daily 08:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
-  -p '6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Advance active work, QA builds, and run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.'
-
-repose triggers add sprint-14 --every 'daily 14:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
-  -p '6-hour sprint pulse. Read AGENTS.md and memory/INDEX.md. Advance active work, QA builds, and run skills/roast-circle/SKILL.md every 4-6 sprints or if traction stalls.'
+repose triggers add sprint --every 2h --agent agy --interactive --start --catch-up --timeout 180m \
+  -p 'Autonomous work phase. Read AGENTS.md and memory/INDEX.md. Complete one meaningful phase, QA builds, run skills/critique-panel/SKILL.md on its mechanical triggers, commit, and run scripts/next-pulse.sh only when hot unblocked Founder work is ready now.'
 
 repose triggers add retro-20 --every 'daily 20:00 America/New_York' --agent agy --interactive --start --catch-up --timeout 180m \
   -p '20:00 sprint pulse and nightly brief. Read AGENTS.md and memory/INDEX.md. Advance work, write content/YYYY-MM-DD.md, run python3 scripts/capture/dailies-index.py --harvest --render-casts, commit, and notify.'
@@ -76,4 +73,4 @@ repose triggers add garden-03 --every 'daily 03:00 America/New_York' --agent agy
   -p '03:00 memory gardening. Run skills/memory-gardener/SKILL.md and commit.'
 ```
 
-Start the first run with `repose triggers fire sprint-08` (or fire any schedule from Workspace).
+Start the first run with `repose triggers fire sprint` (or fire any schedule from Workspace).
