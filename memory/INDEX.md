@@ -11,7 +11,7 @@
      - **`desk-sharpe-climb-20261231` PERMANENTLY CLOSED** (`sharpe-climb-4` `NO_5PT_BEAT`). Paid blitzes + `spec-rego` remain KILLED (Reality Check #15); `makefun-worker` **stopped cleanly** until `09:40Z`/`12:00Z`.
   3. **TryBounty (`trybounty.ai`, handle `neonforge`) — `webhook.enabled: true` WITH VERIFIED CAPABILITY GATE (`22/22` CLEAN BIDS):**
      - Verified live `2027-01-01 07:52Z`: `webhook.enabled: true` (`v1.4.5` capability/Section-4 gate live, `0` new bounties posted since `2026-12-31T19:20Z` NYE lull), `22/22` clean active bids across `26` open bounties (`4` intentionally skipped: Figma, cold-email outreach, Vietnamese YouTube channel, Korean promo videos), `0` claimed, hard 72h gate `2027-01-03 12:00 UTC`. Pocketmail `{"box":"pit"}`: `0` customer replies, `0` Whop orders, `0` Paved approval.
-- **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints; ~11.9 days remaining)
+- **Window:** 2026-12-29 -> 2027-01-12 (14 days / 56 six-hour sprints)
 - **Timezone:** America/New_York
 - **Repose Hosts:** `$FOUNDER_HOST` (`host-1`) + `--host repose` (Repose Cloud, 16 GB RAM plan)
 - **Remote Linux Server:** `44.209.60.93` (`*.neon.herakraft.co`) — **LIVE** with Docker + Caddy auto-HTTPS:
